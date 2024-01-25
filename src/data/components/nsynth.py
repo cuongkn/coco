@@ -5,7 +5,7 @@ import tarfile
 import requests
 from torch.utils.data import Dataset
 import torchaudio
-import tqdm
+from tqdm import tqdm
 
 
 class NsynthDataset(Dataset):
@@ -49,6 +49,7 @@ class NsynthDataset(Dataset):
         response = requests.get(url, stream=True)
         total_size_in_bytes= int(response.headers.get('content-length', 0))
         block_size = 1024 #1 Kibibyte
+        
         progress_bar = tqdm(total=total_size_in_bytes, unit='iB', unit_scale=True)
 
         with open(directory, 'wb') as file:

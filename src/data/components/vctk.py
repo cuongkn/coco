@@ -15,11 +15,11 @@ class VCTKDataset(Dataset):
         self.type = type        
 
         if type == "train":
-            audio_dir = 'vctk-' + type + '/audio'
+            audio_dir = 'vctk-' + type 
         else:
             raise ValueError("Unsupported type. Only 'train' is supported for VCTKDataset.")
     
-        self.vctk = load_dataset("vctk", split="train", data_dir=os.path.join(self.data_dir, audio_dir))
+        self.vctk = load_dataset("vctk", split="train", cache_dir=os.path.join(self.data_dir, audio_dir))
     
     def __len__(self):
         return len(self.vctk)
