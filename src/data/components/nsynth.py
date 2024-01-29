@@ -33,14 +33,15 @@ class NsynthDataset(Dataset):
         return len(self.files)
     
     def __getitem__(self, index):
-        return torchaudio.load(self.files[index])
+        wav, _ = torchaudio.load(self.files[index])
+        return wav
     
     def prepare_data(self):
         download = self.type + ".tar.gz"
         directory = os.path.join(self.data_dir, download)
         url = f"http://download.magenta.tensorflow.org/datasets/nsynth/nsynth-{self.type}.jsonwav.tar.gz"
 
-        if os.path.exists(directory):
+        if os.path.exists(self.data_dir):
             print(f"File {download} is downloaded")
             return
         
@@ -72,6 +73,7 @@ if __name__ == "__main__":
     for type_data in ['train', 'valid', 'test']:
         dataset = NsynthDataset(type=type_data)
         an_item = dataset[0]
+        print(an_item)
         print(f'type of each item: {type(an_item)}')
         print(f'len of each item: {len(an_item)}')
         print(f'shape of first element in item: {an_item[0].shape}') # (1, 64000)

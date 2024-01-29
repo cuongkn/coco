@@ -13,27 +13,37 @@ class LibriDataset(Dataset):
         assert type in ["dev-clean", "dev-other", "test-clean", "test-other", "train-clean-100", "train-clean-360", "train-other-500"]
         self.type = type
 
-        audio_dir = 'libri-' + type + '/'
-        self.prepare_data()
+        self.dataset = self.prepare_data()
+        self.sr = self.dataset[0][1]
+
 
         # self.sr = self.dataset[0]
 
     def prepare_data(self) -> None:
         directory = os.path.join(self.data_dir, self.type)
-        if not os.path.exists(directory):
+
+        if os.path.exists(directory):
+            print(f"{self.type} is downloaded")
+            dataset = LIBRITTS(root=self.data_dir, url=self.type, folder_in_archive=self.type)
+
+        else: 
             Path(directory).mkdir(parents=True, exist_ok=True)
-            self.dataset = LIBRITTS(root=directory, download=True, url=self.type, folder_in_archive=self.type)
+            dataset = LIBRITTS(root=self.data_dir, download=True, url=self.type, folder_in_archive=self.type)
+
+        return dataset
 
     def __len__(self) -> int:
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index]
+        return self.dataset[index][0]
 
 
 if __name__ == "__main__":
     # for type in ["train-clean-100", "dev-clean", "test-clean", "dev-other", "test-other"]:
     for type in ["dev-other"]:
         dataset = LibriDataset(type=type)
-        an_item = dataset[2]
+        an_item = dataset.__getitem__(0)
+        print(an_item)
         print(len(an_item))
+        print(dataset.sr)

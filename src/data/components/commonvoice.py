@@ -18,61 +18,67 @@ class CommonVoiceDataset(Dataset):
         super().__init__()
 
         self.data_dir = data_dir
+        self.tsv = ["train", "test", "dev", "invalidated", "validated", "other"]
+        
+        self.dataset = self.prepare_data()
 
-        # assert type in ["train", "test", "dev", "invalidated", "validated", "other"]
-        # self.type = type
+        self.sr = self.dataset[0][1]
 
-        # audio_dir = 'commonvoice-' + type 
-
-        self.prepare_data()
-
-        # self.sr = self.dataset[0][1]
-
-    def prepare_data(self) -> None:
+    def prepare_data(self):
         api = "https://commonvoice.mozilla.org/api/v1/bucket/dataset/cv-corpus-1%2Fen.tar.gz"
         url = json.loads(requests.request("GET", api).text)['url']
 
         download = "en.tar"
         directory = os.path.join(self.data_dir, download)
 
-        if os.path.exists(directory):
+        if os.path.exists(self.data_dir):
             print(f"File {download} is downloaded")
-            return
-        
-        Path(self.data_dir).mkdir(parents=True, exist_ok=True)
 
-        print(f"Downloading {download}")
-        response = requests.get(url, stream=True)
-        total_size_in_bytes= int(response.headers.get('content-length', 0))
-        print(total_size_in_bytes)
-        block_size = 1024 #1 Kibibyte
-        progress_bar = tqdm(total=total_size_in_bytes, unit='iB', unit_scale=True)
+        else:
+            Path(self.data_dir).mkdir(parents=True, exist_ok=True)
 
-        with open(directory, 'wb') as file:
-            for data in response.iter_content(block_size):
-                progress_bar.update(len(data))
-                file.write(data)
-        progress_bar.close()
+            print(f"Downloading {download}")
+            response = requests.get(url, stream=True)
+            total_size_in_bytes= int(response.headers.get('content-length', 0))
+            print(total_size_in_bytes)
+            block_size = 1024 #1 Kibibyte
+            progress_bar = tqdm(total=total_size_in_bytes, unit='iB', unit_scale=True)
 
-        if total_size_in_bytes != 0 and progress_bar.n != total_size_in_bytes:
-            print("ERROR, something went wrong")
+            with open(directory, 'wb') as file:
+                for data in response.iter_content(block_size):
+                    progress_bar.update(len(data))
+                    file.write(data)
+            progress_bar.close()
 
-        print(f"Extracting {download}")
-        file = tarfile.open(directory)
-        # extracting file to current directory
-        file.extractall(self.data_dir)
-        file.close()
-        print("Done")
+            if total_size_in_bytes != 0 and progress_bar.n != total_size_in_bytes:
+                print("ERROR, something went wrong")
 
-        # self.dataset = COMMONVOICE(root=directory, tsv=download)
+            print(f"Extracting {download}")
+            file = tarfile.open(directory)
+            # extracting file to current directory
+            file.extractall(self.data_dir)
+            file.close()
+            print("Done")
+
+        dataset = ConcatDataset(
+            datasets=[
+                COMMONVOICE(root=self.data_dir, tsv=str(element+'.tsv')) for element in self.tsv
+            ]
+        )
+        return dataset
+    
     def __len__(self) -> int:
         return len(self.dataset)
 
-    def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index]
+    def __getitem__(self, index):
+        return self.dataset[index][0]
 
 
 if __name__ == "__main__":
-    dataset = CommonVoiceDataset()
-    an_item = dataset[0]
+    ds = CommonVoiceDataset()
+    l = ds.__len__()
+    print(l)
+    print(ds.sr)
+    an_item = ds.__getitem__(0)
     print(an_item)
+    
