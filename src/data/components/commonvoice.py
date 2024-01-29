@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import tarfile
 import requests
@@ -28,7 +29,9 @@ class CommonVoiceDataset(Dataset):
         # self.sr = self.dataset[0][1]
 
     def prepare_data(self) -> None:
-        url = "https://storage.googleapis.com/common-voice-prod-prod-datasets/cv-corpus-1/en.tar.gz?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=gke-prod%40moz-fx-common-voice-prod.iam.gserviceaccount.com%2F20240125%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20240125T150232Z&X-Goog-Expires=43200&X-Goog-SignedHeaders=host&X-Goog-Signature=9ab0cff3e425eda32b876ce6be54c605292216b77776fde961c54cfa0659365dfac748acdc8951a1078348f23745db061d2b98bc3751b0d45e40895682d8853e04880bd35242b6a7842dcba17d19f58918f55595bae67c96671511e8fbdd3836a1d0bbe8beddafb01afa48c630372ba3dcd49ce3b8c4a90150512656469c4ab717576cd4b34dbf8d76de01a2bcb9f703b71b564cae45b95d16bc60df8c8159050962fa33a3a7b6e517452a145d33422a6b994cdfc35bf8c8d84cf34862ba3ae2558f74e4410cec26925dbbf4b14fb0f42c3874b6ac582e83d14918801d252de5a848f3dccb8f37d3f862bdb68af3f692a94d8845448275fa459206e3bc88237a"
+        api = "https://commonvoice.mozilla.org/api/v1/bucket/dataset/cv-corpus-1%2Fen.tar.gz"
+        url = json.loads(requests.request("GET", api).text)['url']
+
         download = "en.tar"
         directory = os.path.join(self.data_dir, download)
 
@@ -66,7 +69,7 @@ class CommonVoiceDataset(Dataset):
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index][0][0]
+        return self.dataset[index]
 
 
 if __name__ == "__main__":

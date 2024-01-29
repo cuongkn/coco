@@ -14,25 +14,26 @@ class LibriDataset(Dataset):
         self.type = type
 
         audio_dir = 'libri-' + type + '/'
-        self.prepare_data(audio_dir=audio_dir)
+        self.prepare_data()
 
-        self.sr = self.dataset[0][1]
+        # self.sr = self.dataset[0]
 
-    def prepare_data(self, audio_dir) -> None:
-        directory = os.path.join(self.data_dir, audio_dir)
+    def prepare_data(self) -> None:
+        directory = os.path.join(self.data_dir, self.type)
         if not os.path.exists(directory):
             Path(directory).mkdir(parents=True, exist_ok=True)
-
-        self.dataset = LIBRITTS(root=directory, download=True, url=self.type, folder_in_archive='audio')
+            self.dataset = LIBRITTS(root=directory, download=True, url=self.type, folder_in_archive=self.type)
 
     def __len__(self) -> int:
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index][0][0]
+        return self.dataset[index]
 
 
 if __name__ == "__main__":
-    dataset = LibriDataset(type="test-clean")
-    an_item = dataset[2]
-    print(len(an_item))
+    # for type in ["train-clean-100", "dev-clean", "test-clean", "dev-other", "test-other"]:
+    for type in ["dev-other"]:
+        dataset = LibriDataset(type=type)
+        an_item = dataset[2]
+        print(len(an_item))
