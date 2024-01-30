@@ -1,8 +1,11 @@
+import glob
 from pathlib import Path
 import torch
 import os
 from torch.utils.data import Dataset, ConcatDataset
+import torchaudio
 from torchaudio.datasets import MUSDB_HQ
+
 
 class MUSDBDataset(Dataset):
     def __init__(self, type: str, data_dir: str = 'data/MUSDB/') -> Dataset:
@@ -13,20 +16,24 @@ class MUSDBDataset(Dataset):
         assert type in ["train", "test"]
         self.type = type
 
-        # audio_dir = 'libri-' + type + '/'
+        self.audio_dir = "musdb18hq/" + self.type
+
         self.prepare_data()
 
-        self.sr = self.dataset[0][1]
+        self.dataset = glob.glob(os.path.join(self.data_dir, self.audio_dir, '**/*.wav'), recursive=True)
+        _, self.sr = torchaudio.load(self.dataset[0])
 
-    def prepare_data(self) -> None:        
-        directory = os.path.join(self.data_dir, self.type)
-        if not os.path.exists(directory):
-            Path(directory).mkdir(parents=True, exist_ok=True)
+    def prepare_data(self):        
+        if os.path.exists(os.path.join(self.data_dir, self.audio_dir)):
+            print(f"{self.type} dataset is downloaded")
+            return
+
+        Path(self.data_dir).mkdir(parents=True, exist_ok=True)
         
         sources = ["bass", "drums", "other", "mixture", "vocals"]
-        self.dataset = ConcatDataset(
+        _ = ConcatDataset(
             datasets = [
-                MUSDB_HQ(root=directory, download=True, subset=self.type, sources=source) for source in sources
+                MUSDB_HQ(root=self.data_dir, download=True, sources=source) for source in sources
             ]
         ) 
         
@@ -35,10 +42,13 @@ class MUSDBDataset(Dataset):
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index][0][0]
+        wav, _ = torchaudio.load(self.dataset[index])
+        return wav
 
 
 if __name__ == "__main__":
-    dataset = MUSDBDataset(type="test")
-    an_item = dataset[0]
-    print(len(an_item))
+    dataset = MUSDBDataset(type="train")
+    an_item = dataset[9]
+    print(an_item.shape)
+    print(dataset.sr)
+    print(an_item)

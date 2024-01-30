@@ -40,8 +40,7 @@ class LibriDataset(Dataset):
 
 
 if __name__ == "__main__":
-    # for type in ["train-clean-100", "dev-clean", "test-clean", "dev-other", "test-other"]:
-    for type in ["dev-other"]:
+    for type in ["train-clean-100", "dev-clean", "test-clean", "dev-other", "test-other"]:
         dataset = LibriDataset(type=type)
         an_item = dataset.__getitem__(0)
         print(an_item)

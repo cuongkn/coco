@@ -20,12 +20,12 @@ class NsynthDataset(Dataset):
         self.type = type
 
         if type in ['train', 'valid', 'test']: 
-            audio_dir = 'nsynth-' + type + '/audio' #data/Nsynth/nsynth-train/audio/*.wav
+            self.audio_dir = 'nsynth-' + type + '/audio' #data/Nsynth/nsynth-train/audio/*.wav
         else:
             assert False, "attribute `type` must be 'train', 'valid' or 'test'"
         
         self.prepare_data()
-        self.files = glob.glob(os.path.join(self.data_dir, audio_dir, "*.wav"))
+        self.files = glob.glob(os.path.join(self.data_dir, self.audio_dir, "*.wav"))
         _, self.sr = torchaudio.load(self.files[0])
 
     
@@ -39,9 +39,10 @@ class NsynthDataset(Dataset):
     def prepare_data(self):
         download = self.type + ".tar.gz"
         directory = os.path.join(self.data_dir, download)
+ 
         url = f"http://download.magenta.tensorflow.org/datasets/nsynth/nsynth-{self.type}.jsonwav.tar.gz"
 
-        if os.path.exists(self.data_dir):
+        if os.path.exists(os.path.join(self.data_dir, self.audio_dir)):
             print(f"File {download} is downloaded")
             return
         
@@ -72,10 +73,9 @@ class NsynthDataset(Dataset):
 if __name__ == "__main__":
     for type_data in ['train', 'valid', 'test']:
         dataset = NsynthDataset(type=type_data)
+        print(dataset.sr)
         an_item = dataset[0]
         print(an_item)
         print(f'type of each item: {type(an_item)}')
         print(f'len of each item: {len(an_item)}')
-        print(f'shape of first element in item: {an_item[0].shape}') # (1, 64000)
-        print(f'value of the second element in item: {an_item[1]}') # 16000
-
+        print(f'shape of first element in item: {an_item.shape}') # (1, 64000)
