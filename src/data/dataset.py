@@ -20,7 +20,7 @@ class AudioDataset(Dataset):
             type: str,
             target_sample_hz: int = 16000,
             target_channels: int = 1,
-            max_duration: float = 6.4,
+            max_duration: float = 4,
             n_bands: int = 4        
         ) -> Dataset:
         super().__init__()

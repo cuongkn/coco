@@ -33,7 +33,7 @@ net:
     dim: 128
     codebook_size: 1024
     num_quantizers: 8
-    groups: 1
+    groups: 2
     quantize_dropout: True
     quantize_dropout_cutoff_index: 1
     quantize_dropout_multiple_of: 1
