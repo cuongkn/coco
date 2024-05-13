@@ -16,9 +16,6 @@ class LibriDataset(Dataset):
         self.dataset = self.prepare_data()
         self.sr = self.dataset[0][1]
 
-
-        # self.sr = self.dataset[0]
-
     def prepare_data(self) -> None:
         directory = os.path.join(self.data_dir, self.type)
 
@@ -36,7 +33,7 @@ class LibriDataset(Dataset):
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        return self.dataset[index][0]
+        return self.dataset[index][0], self.dataset[index][1]
 
 
 if __name__ == "__main__":
@@ -44,5 +41,5 @@ if __name__ == "__main__":
         dataset = LibriDataset(type=type)
         an_item = dataset.__getitem__(0)
         print(an_item)
-        print(len(an_item))
+        print(len(an_item[0]))
         print(dataset.sr)

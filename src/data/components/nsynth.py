@@ -33,8 +33,8 @@ class NsynthDataset(Dataset):
         return len(self.files)
     
     def __getitem__(self, index):
-        wav, _ = torchaudio.load(self.files[index])
-        return wav
+        wav, sr = torchaudio.load(self.files[index])
+        return wav, sr
     
     def prepare_data(self):
         download = self.type + ".tar.gz"
@@ -69,12 +69,12 @@ class NsynthDataset(Dataset):
         file.extractall(self.data_dir)
         file.close()
         print("Done")
-        
+
 if __name__ == "__main__":
     for type_data in ['train', 'valid', 'test']:
         dataset = NsynthDataset(type=type_data)
         print(dataset.sr)
-        an_item = dataset[0]
+        an_item = dataset[0][0]
         print(an_item)
         print(f'type of each item: {type(an_item)}')
         print(f'len of each item: {len(an_item)}')

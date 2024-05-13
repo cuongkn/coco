@@ -1,5 +1,6 @@
 import glob
 from pathlib import Path
+from typing import Union
 import torch
 import os
 from torch.utils.data import Dataset, ConcatDataset
@@ -42,13 +43,11 @@ class MUSDBDataset(Dataset):
         return len(self.dataset)
 
     def __getitem__(self, index) -> torch.Tensor:
-        wav, _ = torchaudio.load(self.dataset[index])
-        return wav
-
-
+        wav, sr = torchaudio.load(self.dataset[index])
+        return wav, sr
 if __name__ == "__main__":
     dataset = MUSDBDataset(type="train")
-    an_item = dataset[9]
+    an_item = dataset[9][0]
     print(an_item.shape)
     print(dataset.sr)
     print(an_item)

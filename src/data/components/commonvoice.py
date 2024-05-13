@@ -12,13 +12,21 @@ from tqdm import tqdm
 class CommonVoiceDataset(Dataset):
     def __init__(
             self, 
-            # type 
+            type: str,
             data_dir: str = 'data/CommonVoice/'
         ) -> Dataset:
         super().__init__()
 
         self.data_dir = data_dir
-        self.tsv = ["train", "test", "dev", "invalidated", "validated", "other"]
+        assert type in ["train", "valid", "test"]
+        self.type = type
+
+        if self.type == "train":
+            self.tsv = ["train",  "invalidated", "validated", "other"]
+        elif self.type == "valid":
+            self.tsv = ["dev"]
+        elif self.type == "test":
+            self.tsv = ["test"]
         
         self.dataset = self.prepare_data()
 
@@ -71,11 +79,11 @@ class CommonVoiceDataset(Dataset):
         return len(self.dataset)
 
     def __getitem__(self, index):
-        return self.dataset[index][0]
+        return self.dataset[index][0], self.dataset[index][1]
 
 
 if __name__ == "__main__":
-    ds = CommonVoiceDataset()
+    ds = CommonVoiceDataset(type="test")
     l = ds.__len__()
     print(l)
     print(ds.sr)

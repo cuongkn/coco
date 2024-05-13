@@ -28,3 +28,12 @@ pytest          # tests
 tqdm
 datasets
 datasets[audio]
+einops
+julius
+speechbrain
+ipython
+matplotlib
+
+pystoi
+pesq
+einx
