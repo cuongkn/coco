@@ -20,7 +20,7 @@ def save_audio(wav: torch.Tensor, path: Union[Path, str],
     torchaudio.save(str(path), wav, sample_rate=sample_rate, encoding='PCM_S', bits_per_sample=16)
 
 
-def preprocess_audio(wav: torch.Tensor, target_channels: int, target_sr: int, old_sr: int, max_duration: int) -> torch.Tensor:
+def preprocess_audio(wav: torch.Tensor, target_channels: int, target_sr: int, old_sr: int, max_duration: float) -> torch.Tensor:
     wav = normalize_audio(wav)
     wav = convert_audio_channels(wav, target_channels=target_channels)
     wav = resample_audio(wav, old_sr=old_sr, target_sr=target_sr)
@@ -56,7 +56,7 @@ def resample_audio(wav: torch.Tensor, old_sr: int, target_sr: int) -> torch.Tens
     return wav
 
 
-def clip_audio(wav: torch.Tensor, max_duration: int, target_sr: int) -> torch.Tensor:
+def clip_audio(wav: torch.Tensor, max_duration: float, target_sr: int) -> torch.Tensor:
     max_length = int(max_duration * target_sr)
     if wav.shape[-1] > max_length:
         start = random.randint(0, wav.shape[-1] - max_length - 1)

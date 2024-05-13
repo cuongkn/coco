@@ -7,12 +7,16 @@
 import typing as tp
 
 import numpy as np
+import rootutils
 import torch
 import torch.nn as nn
 
-from src.models.components.conv.conv import NormConv1d
 
-from .base import MultiDiscriminator, MultiDiscriminatorOutputType
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
+
+from src.models.components.conv.conv import NormConv1d
+from src.models.discriminators.base import MultiDiscriminator, MultiDiscriminatorOutputType
+
 
 
 class ScaleDiscriminator(nn.Module):
@@ -125,3 +129,18 @@ class MultiScaleDiscriminator(MultiDiscriminator):
             logits.append(logit)
             fmaps.append(fmap)
         return logits, fmaps
+
+if __name__ == "__main__":
+    x = torch.rand(1,1,64000)
+    x1 = ScaleDiscriminator()(x)
+    x2 = MultiScaleDiscriminator()(x)
+    # print(len(x1))
+    # print(len(x1[0]), len(x1[1]))
+    # print(x1[0].shape)
+    # print(x1[1][6].shape)
+
+    print(len(x2))
+    print(len(x2[0]), len(x2[1]))
+    print(x2[0][2].shape) #torch.Size([1, 1, 250])
+    print(x2[1][2][0].shape)
+

@@ -1,17 +1,16 @@
 import random
 from math import ceil, log2
 from functools import partial
-
+import rootutils
 import torch
 from torch import nn
 from torch.nn import Module, ModuleList
 import torch.nn.functional as F
 from torch.cuda.amp import autocast
-
-
 from einops import rearrange, repeat, reduce, pack, unpack
-
 from einx import get_at
+
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.models.quantization.lfq import LFQ
 
@@ -62,6 +61,7 @@ class ResidualLFQ(Module):
                 dim = codebook_dim,
                 codebook_scale = codebook_scale,
                 soft_clamp_input_value = soft_clamp_input_value,
+                codebook_size=codebook_size,
                 **kwargs
             )
 
@@ -201,6 +201,7 @@ class GroupedResidualLFQ(Module):
         self,
         *,
         dim,
+        codebook_size,
         groups = 1,
         accept_image_fmap = False,
         **kwargs
@@ -218,6 +219,7 @@ class GroupedResidualLFQ(Module):
         for _ in range(groups):
             self.rvqs.append(ResidualLFQ(
                 dim = dim_per_group,
+                codebook_size = codebook_size,
                 **kwargs
             ))
 
@@ -244,6 +246,7 @@ class GroupedResidualLFQ(Module):
         return_all_codes = False
     ):
         shape, split_dim = x.shape, self.split_dim
+
         assert shape[split_dim] == self.dim
 
         # split the feature dimension into groups
@@ -271,3 +274,26 @@ class GroupedResidualLFQ(Module):
 
         ret = (quantized, all_indices, commit_losses, *maybe_all_codes)
         return ret
+    
+if __name__ == "__main__":
+    from omegaconf import DictConfig, OmegaConf
+    import hydra
+    path = rootutils.find_root(search_from=__file__, indicator=".project-root")
+    config_path = str(path / "configs")
+
+    @hydra.main(version_base="1.3", config_path=config_path, config_name="train.yaml")
+    def main(cfg: DictConfig):
+        model = hydra.utils.instantiate(cfg.model)
+        
+        x = torch.rand(1,128,441)
+        x = rearrange(x, 'b c n -> b n c')
+        lfq = model.net.quantizer
+        x_, _, _, = lfq(x)
+        x_ = rearrange(x, 'b n c -> b c n')
+        print(x_.shape)
+
+    main()
+
+    # x = torch.rand(1,128,441)
+    # x_ = GroupedResidualLFQ(dim=128,codebook_size=1024,num_quantizers=8)(x)
+    # print(x.shape)

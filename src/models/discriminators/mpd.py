@@ -6,13 +6,15 @@
 
 import typing as tp
 
+import rootutils
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.models.components.conv.conv import NormConv2d
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
-from .base import MultiDiscriminator, MultiDiscriminatorOutputType
+from src.models.components.conv.conv import NormConv2d
+from src.models.discriminators.base import MultiDiscriminator, MultiDiscriminatorOutputType
 
 
 def get_padding(kernel_size: int, dilation: int = 1) -> int:
@@ -105,3 +107,11 @@ class MultiPeriodDiscriminator(MultiDiscriminator):
             logits.append(logit)
             fmaps.append(fmap)
         return logits, fmaps
+
+if __name__ == "__main__":
+    x = torch.rand(1,1,64000)
+    x_ = MultiPeriodDiscriminator()(x)
+    print(len(x_))
+    print(len(x_[1]))
+    print(len([x_[1][4]]))
+    print(x_[1][4][5].shape)

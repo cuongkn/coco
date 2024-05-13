@@ -1,0 +1,1 @@
+from .wave_compression_module import WaveCompressionModule

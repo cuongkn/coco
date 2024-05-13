@@ -1,3 +1,11 @@
+"""
+Lookup Free Quantization
+Proposed in https://arxiv.org/abs/2310.05737
+
+In the simplest setup, each dimension is quantized into {-1, 1}.
+An entropy penalty is used to encourage utilization.
+"""
+
 from math import log2, ceil
 from functools import partial
 from collections import namedtuple
@@ -5,6 +13,8 @@ from collections import namedtuple
 import torch
 from torch import nn, einsum
 import torch.nn.functional as F
+from torch.nn import Module
+from torch.cuda.amp import autocast
 
 from einops import rearrange, reduce, pack, unpack
 
@@ -13,6 +23,8 @@ from einops import rearrange, reduce, pack, unpack
 Return = namedtuple('Return', ['quantized', 'indices', 'entropy_aux_loss'])
 
 LossBreakdown = namedtuple('LossBreakdown', ['per_sample_entropy', 'batch_entropy', 'commitment'])
+
+# helper functions
 
 def exists(v):
     return v is not None
@@ -39,7 +51,7 @@ def entropy(prob):
 
 # cosine sim linear
 
-class CosineSimLinear(nn.Module):
+class CosineSimLinear(Module):
     def __init__(
         self,
         dim_in,
@@ -55,35 +67,45 @@ class CosineSimLinear(nn.Module):
         w = F.normalize(self.weight, dim = 0)
         return (x @ w) * self.scale
 
-class LFQ(nn.Module):
-    def __init__(self, 
-            dim: int,
-            codebook_size: int,
-            num_codebooks: int = 1,
-            cosine_sim_project_in: bool = False,
-            cosine_sim_project_in_scale = None,
-            codebook_scale = 1., 
-            projection_has_bias = True,
-            keep_num_codebooks_dim = None,
-            straight_through_activation = nn.Identity(),
-            channel_first = None,
-            frac_per_sample_entropy = 1., 
-            diversity_gamma = 1.,
-            entropy_loss_weight = 0.1,
-            commitment_loss_weight = 0.25,
-            use_code_agnostic_commit_loss = False,
-            soft_clamp_input_value = None,
-        ) -> None:
+# class
+
+class LFQ(Module):
+    def __init__(
+        self,
+        *,
+        dim = None,
+        codebook_size = None,
+        entropy_loss_weight = 0.1,
+        commitment_loss_weight = 0.25,
+        diversity_gamma = 1.,
+        straight_through_activation = nn.Identity(),
+        num_codebooks = 1,
+        keep_num_codebooks_dim = None,
+        codebook_scale = 1.,                        # for residual LFQ, codebook scaled down by 2x at each layer
+        frac_per_sample_entropy = 1.,               # make less than 1. to only use a random fraction of the probs for per sample entropy
+        use_code_agnostic_commit_loss = False,
+        projection_has_bias = True,
+        soft_clamp_input_value = None,
+        cosine_sim_project_in = False,
+        cosine_sim_project_in_scale = None,
+        channel_first = None
+    ):
         super().__init__()
+
+        # some assert validations
 
         assert exists(dim) or exists(codebook_size), 'either dim or codebook_size must be specified for LFQ'
         assert not exists(codebook_size) or log2(codebook_size).is_integer(), f'your codebook size must be a power of 2 for lookup free quantization (suggested {2 ** ceil(log2(codebook_size))})'
+
+        codebook_size = default(codebook_size, lambda: 2 ** dim)
+        self.codebook_size = codebook_size
 
         codebook_dim = int(log2(codebook_size))
         codebook_dims = codebook_dim * num_codebooks
         dim = default(dim, codebook_dims)
 
         has_projections = dim != codebook_dims
+
         if cosine_sim_project_in:
             cosine_sim_project_in = default(cosine_sim_project_in_scale, codebook_scale)
             project_in_klass = partial(CosineSimLinear, scale = cosine_sim_project_in)
@@ -101,14 +123,17 @@ class LFQ(nn.Module):
         keep_num_codebooks_dim = default(keep_num_codebooks_dim, num_codebooks > 1)
         assert not (num_codebooks > 1 and not keep_num_codebooks_dim)
         self.keep_num_codebooks_dim = keep_num_codebooks_dim
-        
+
         # channel first
+
         self.channel_first = channel_first
 
         # straight through activation
+
         self.activation = straight_through_activation
 
-        # entropy aux loss related weights (auxiliary loss)
+        # entropy aux loss related weights
+
         assert 0 < frac_per_sample_entropy <= 1.
         self.frac_per_sample_entropy = frac_per_sample_entropy
 
@@ -148,7 +173,7 @@ class LFQ(nn.Module):
     @property
     def dtype(self):
         return self.codebook.dtype
-    
+
     def indices_to_codes(
         self,
         indices,
@@ -181,6 +206,7 @@ class LFQ(nn.Module):
 
         return codes
 
+    @autocast(enabled = False)
     def forward(
         self,
         x,
@@ -336,6 +362,3 @@ class LFQ(nn.Module):
             return ret
 
         return ret, LossBreakdown(per_sample_entropy, codebook_entropy, commit_loss)
-        
-
-

@@ -1,8 +1,6 @@
 from typing import Any, Dict, List
 import torch
 import torch.nn as nn
-from torch.nn.utils import weight_norm
-
 
 from src.models.components.conv.activation import Snake1d
 from src.models.components.conv.conv import StreamableConv1d
@@ -36,7 +34,7 @@ class ResidualBlockConv1d(nn.Module):
             out_chs = channels if i == len(kernel_sizes) - 1 else hidden
             block += [
                 Snake1d(in_chs),
-                weight_norm(StreamableConv1d(in_chs, out_chs, kernel_size=kernel_size, dilation=dilation, pad_mode=pad_mode))
+                StreamableConv1d(in_chs, out_chs, kernel_size=kernel_size, dilation=dilation, pad_mode=pad_mode)
             ]
         self.block = nn.Sequential(*block)
 

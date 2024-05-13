@@ -1,7 +1,9 @@
 from typing import List
+import rootutils
 import torch
 import torch.nn as nn
-from torch.nn.utils import weight_norm
+
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.models.components.block.residual import ResidualBlockConv1d
 from src.models.components.conv.activation import Snake1d
@@ -26,23 +28,22 @@ class WaveDecoder(nn.Module):
         strides = list(reversed(strides))
         channel_multipliers = list(reversed(channel_multipliers))
 
-        self.block = [weight_norm(StreamableConv1d(
+        self.block = [StreamableConv1d(
             z_channels, 
             base_channels * channel_multipliers[0], 
             kernel_size=7, 
             pad_mode=pad_mode
-        ))]
+        )]
 
-        for i in range(strides):
+        for i in range(len(strides)):
             self.block += [
                 Snake1d(channels=base_channels*channel_multipliers[i]),
-                weight_norm(StreamableConvTranspose1d(
+                StreamableConvTranspose1d(
                     in_channels=base_channels*channel_multipliers[i],
                     out_channels=base_channels*channel_multipliers[i] // 2,
                     kernel_size=2*strides[i],
-                    stride=strides[i],
-                    pad_mode=pad_mode
-                ))
+                    stride=strides[i]
+                )
             ]
             for j in range(n_layer_blocks):
                 self.block += [
@@ -59,12 +60,12 @@ class WaveDecoder(nn.Module):
         
         self.block += [
             Snake1d(channels=base_channels*channel_multipliers[-1] // 2),
-            weight_norm(StreamableConv1d(
+            StreamableConv1d(
                     in_channels=base_channels*channel_multipliers[-1] // 2,
                     out_channels=in_channels,
                     kernel_size=7,
                     pad_mode=pad_mode
-                )),
+                ),
             nn.Tanh()
         ]
 
@@ -72,3 +73,9 @@ class WaveDecoder(nn.Module):
 
     def forward(self, x: torch.Tensor):
         return self.block(x)
+
+if __name__ == "__main__":
+    x = torch.rand(1,128,441)
+    decoder = WaveDecoder()
+    y = decoder(x)
+    print(y.shape)

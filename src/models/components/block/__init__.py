@@ -1,8 +1,8 @@
-from src.models.components.block.residual import ResidualBlock
+from src.models.components.block.residual import ResidualBlockConv2d
 
 
 Blocks = {
-    "Residual": ResidualBlock
+    "Residual": ResidualBlockConv2d
 }
 
 

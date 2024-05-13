@@ -6,14 +6,17 @@
 
 import typing as tp
 
+import rootutils
 import torchaudio
 import torch
 from torch import nn
 from einops import rearrange
 
-from src.models.components.conv.conv import NormConv2d
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
-from .base import MultiDiscriminator, MultiDiscriminatorOutputType
+from src.models.components.conv.conv import NormConv2d
+from src.models.discriminators.base import MultiDiscriminator, MultiDiscriminatorOutputType
+
 
 
 def get_2d_padding(kernel_size: tp.Tuple[int, int], dilation: tp.Tuple[int, int] = (1, 1)):
@@ -133,3 +136,9 @@ class MultiScaleSTFTDiscriminator(MultiDiscriminator):
             logits.append(logit)
             fmaps.append(fmap)
         return logits, fmaps
+    
+if __name__ == "__main__":
+    x = torch.rand(1,1,64000)
+    x_ = MultiScaleSTFTDiscriminator(filters=32)(x)
+    print(len(x_))
+    print(x_[0][0].shape)

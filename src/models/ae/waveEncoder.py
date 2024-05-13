@@ -1,7 +1,10 @@
 from typing import List
+import rootutils
 import torch
 import torch.nn as nn
-from torch.nn.utils import weight_norm
+
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
+
 
 from src.models.components.block.residual import ResidualBlockConv1d
 from src.models.components.conv.activation import Snake1d
@@ -24,9 +27,9 @@ class WaveEncoder(nn.Module):
         super().__init__()
 
         #init conv in
-        self.block = [weight_norm(StreamableConv1d(in_channels, base_channels, kernel_size=7, pad_mode=pad_mode))]
+        self.block = [StreamableConv1d(in_channels, base_channels, kernel_size=7, pad_mode=pad_mode)]
 
-        for i in range(strides):
+        for i in range(len(strides)):
             for j in range(n_layer_blocks):
                 self.block += [
                     ResidualBlockConv1d(
@@ -40,26 +43,32 @@ class WaveEncoder(nn.Module):
                 ]
             self.block += [
                 Snake1d(channels=base_channels*channel_multipliers[i] // 2),
-                weight_norm(StreamableConv1d(
+                StreamableConv1d(
                     in_channels=base_channels*channel_multipliers[i] // 2,
                     out_channels=base_channels*channel_multipliers[i],
                     kernel_size=2*strides[i],
                     stride=strides[i],
                     pad_mode=pad_mode
-                ))
+                )
             ]
         
         self.block += [
             Snake1d(channels=base_channels*channel_multipliers[-1]),
-            weight_norm(StreamableConv1d(
-                    in_channels=base_channels*channel_multipliers[-1] // 2,
+            StreamableConv1d(
+                    in_channels=base_channels*channel_multipliers[-1],
                     out_channels=z_channels,
                     kernel_size=7,
                     pad_mode=pad_mode
-                ))
+            )
         ]
 
         self.block = nn.Sequential(*self.block)
 
     def forward(self, x: torch.Tensor):
         return self.block(x)
+    
+if __name__ == "__main__":
+    x = torch.rand(1,1,141120)
+    encoder = WaveEncoder()
+    y = encoder(x)
+    print(y.shape)

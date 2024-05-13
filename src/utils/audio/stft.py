@@ -123,4 +123,3 @@ class STFTWrapper:
         spec = self.inverse_spectrogram
         wav = self.griffinlim(spec)
         return wav
-    

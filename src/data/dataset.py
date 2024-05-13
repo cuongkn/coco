@@ -20,7 +20,7 @@ class AudioDataset(Dataset):
             type: str,
             target_sample_hz: int = 16000,
             target_channels: int = 1,
-            max_duration: int = 4,
+            max_duration: float = 6.4,
             n_bands: int = 4        
         ) -> Dataset:
         super().__init__()
@@ -94,7 +94,7 @@ class AudioDataset(Dataset):
         )
 
         split = split_bands_audio(new_wav, n_bands=self.n_bands, target_sr=self.target_sample_hz)
-        multi_bands = [{"band_{i}": [split[i], STFTWrapper(split[i]).mel_spectrogram]} for i in range(len(split))]
+        multi_bands = [{"band_"+str(i+1): [split[i], STFTWrapper(split[i]).mel_spectrogram]} for i in range(len(split))]
 
         objects = (
             {"original_sr": original_sr}, 

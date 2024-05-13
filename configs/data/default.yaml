@@ -1,0 +1,5 @@
+_target_: src.data.DataModule
+batch_size: 32
+num_workers: 4
+pin_memory: False
+persistent_workers: True

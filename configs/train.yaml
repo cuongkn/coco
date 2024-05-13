@@ -4,11 +4,11 @@
 # order of defaults determines the order in which configs override each other
 defaults:
   - _self_
-  - data: mnist
-  - model: mnist
+  - data: default
+  - model: wave_compression
   - callbacks: default
-  - logger: null # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
-  - trainer: default
+  - logger: wandb # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
+  - trainer: mps
   - paths: default
   - extras: default
   - hydra: default
@@ -26,7 +26,13 @@ defaults:
 
   # debugging config (enable through command line, e.g. `python train.py debug=default)
   - debug: null
-
+logger:
+  wandb:
+    name: "${now:%Y-%m-%d}_${now:%H-%M-%S}"
+    project: "wave-compression"
+    tags: ${tags}
+    group: ${model.index}
+    id: null # pass correct id to resume experiment! (if ckpt_path is not null)
 # task name, determines output directory path
 task_name: "train"
 

@@ -2,6 +2,7 @@ from typing import Any, Dict
 import warnings
 import rootutils
 import torch.nn as nn
+from torch.nn.utils.parametrizations import weight_norm
 
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
@@ -13,11 +14,11 @@ class NormConv1d(nn.Module):
     """Wrapper around Conv1d and normalization applied to this conv
     to provide a uniform interface across normalization approaches.
     """
-    def __init__(self, *args, causal: bool = False, norm: str = 'none',
+    def __init__(self, *args, norm: str = 'none',
                  norm_kwargs: Dict[str, Any] = {}, **kwargs):
         super().__init__()
         self.conv = apply_parametrization_norm(nn.Conv1d(*args, **kwargs), norm)
-        self.norm = get_norm_module(self.conv, causal, norm, **norm_kwargs)
+        self.norm = get_norm_module(self.conv, norm, **norm_kwargs)
         self.norm_type = norm
 
     def forward(self, x):
@@ -33,7 +34,7 @@ class NormConv2d(nn.Module):
     def __init__(self, *args, norm: str = 'none', norm_kwargs: Dict[str, Any] = {}, **kwargs):
         super().__init__()
         self.conv = apply_parametrization_norm(nn.Conv2d(*args, **kwargs), norm)
-        self.norm = get_norm_module(self.conv, causal=False, norm=norm, **norm_kwargs)
+        self.norm = get_norm_module(self.conv, norm=norm, **norm_kwargs)
         self.norm_type = norm
 
     def forward(self, x):
@@ -59,7 +60,7 @@ class StreamableConv1d(nn.Module):
         if stride > 1 and dilation > 1:
             warnings.warn("StreamableConv1d has been initialized with stride > 1 and dilation > 1"
                           f" (kernel_size={kernel_size} stride={stride}, dilation={dilation}).")
-        self.conv = nn.Conv1d(
+        self.conv = weight_norm(nn.Conv1d(
             in_channels, 
             out_channels, 
             kernel_size, 
@@ -67,15 +68,15 @@ class StreamableConv1d(nn.Module):
             dilation=dilation, 
             groups=groups, 
             bias=bias
-        )
+        ))
 
         self.pad_mode = pad_mode
 
     def forward(self, x):
         B, C, T = x.shape
-        kernel_size = self.conv.conv.kernel_size[0]
-        stride = self.conv.conv.stride[0]
-        dilation = self.conv.conv.dilation[0]
+        kernel_size = self.conv.kernel_size[0]
+        stride = self.conv.stride[0]
+        dilation = self.conv.dilation[0]
         kernel_size = (kernel_size - 1) * dilation + 1  # effective kernel size with dilations
         padding_total = kernel_size - stride
         extra_padding = get_extra_padding_for_conv1d(x, kernel_size, stride, padding_total)
@@ -97,19 +98,19 @@ class StreamableConvTranspose1d(nn.Module):
                  stride: int = 1,
                  trim_right_ratio: float = 1.):
         super().__init__()
-        self.convtr = nn.ConvTranspose1d(
+        self.convtr = weight_norm(nn.ConvTranspose1d(
             in_channels, 
             out_channels, 
             kernel_size, 
             stride, 
-        )
+        ))
 
         self.trim_right_ratio = trim_right_ratio
         assert self.trim_right_ratio >= 0. and self.trim_right_ratio <= 1.
 
     def forward(self, x):
-        kernel_size = self.convtr.convtr.kernel_size[0]
-        stride = self.convtr.convtr.stride[0]
+        kernel_size = self.convtr.kernel_size[0]
+        stride = self.convtr.stride[0]
         padding_total = kernel_size - stride
 
         y = self.convtr(x)
@@ -126,7 +127,8 @@ class StreamableConvTranspose1d(nn.Module):
         return y
 
 if __name__ == "__main__":
-    x = torch.rand(1, 4, 128)
-    y = StreamableConv1d(in_channels=4, out_channels=8, kernel_size=7)(x)
+    x = torch.rand(1, 1, 88200)
+    block = StreamableConv1d(1, 32, kernel_size=7, pad_mode="reflect")
+    y = block(x)
     print(x.shape)
     print(y.shape)
