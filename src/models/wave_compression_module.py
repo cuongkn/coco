@@ -126,15 +126,15 @@ class WaveCompressionModule(LightningModule):
         self.log("train/loss_d", self.train_loss_d,
                     on_step=True, on_epoch=True, prog_bar=True)
 
-        self.train_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.train_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
-        self.train_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        train_sisnr = self.train_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        train_stoi = self.train_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        train_pesq = self.train_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
-        self.log("train/sisnr", self.train_sisnr,
+        self.log("train/sisnr", train_sisnr,
                  on_step=False, on_epoch=True, prog_bar=True)
-        self.log("train/stoi", self.train_stoi,
+        self.log("train/stoi", train_stoi,
                  on_step=False, on_epoch=True, prog_bar=True)        
-        self.log("train/pesq", self.train_pesq,
+        self.log("train/pesq", train_pesq,
                  on_step=False, on_epoch=True, prog_bar=True)
         return {"loss_d": loss_d, "loss_g": loss_g, "targets": orig_x, "preds": recon_x}
 
@@ -153,15 +153,15 @@ class WaveCompressionModule(LightningModule):
         self.log("val/loss_g", self.val_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
 
-        self.val_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.val_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
-        self.val_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        val_sisnr = self.val_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        val_stoi = self.val_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        val_pesq = self.val_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
-        self.log("val/sisnr", self.val_sisnr,
+        self.log("val/sisnr", val_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("val/stoi", self.val_stoi,
+        self.log("val/stoi", val_stoi,
                  on_step=True, on_epoch=True, prog_bar=True)        
-        self.log("val/pesq", self.val_pesq,
+        self.log("val/pesq", val_pesq,
                  on_step=True, on_epoch=True, prog_bar=True)
 
         return {"loss_d": loss_d, 'loss_g': loss_g}
@@ -191,15 +191,15 @@ class WaveCompressionModule(LightningModule):
         self.log("test/loss_g", self.test_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.test_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.test_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
-        self.test_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        test_sisnr = self.test_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        test_stoi = self.test_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
+        test_pesq = self.test_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
-        self.log("test/sisnr", self.test_sisnr,
+        self.log("test/sisnr", test_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("test/stoi", self.test_stoi,
+        self.log("test/stoi", test_stoi,
                  on_step=True, on_epoch=True, prog_bar=True)        
-        self.log("test/pesq", self.test_pesq,
+        self.log("test/pesq", test_pesq,
                  on_step=True, on_epoch=True, prog_bar=True)
 
         return {"loss_d": loss_d, 'loss_g': loss_g}
