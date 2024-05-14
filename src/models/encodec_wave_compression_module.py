@@ -68,17 +68,17 @@ class EncodecWaveCompressionModule(LightningModule):
         self.log("train/sisnr", self.train_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.train_rvm(recon_x, orig_x)
-        self.log("train/rvm", self.train_rvm['rvm'],
+        rvm = self.train_rvm(recon_x, orig_x)
+        self.log("train/rvm", rvm['rvm'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("train/rvm_0", self.train_rvm['rvm_0'],
+        self.log("train/rvm_0", rvm['rvm_0'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("train/rvm_1", self.train_rvm['rvm_1'],
+        self.log("train/rvm_1", rvm['rvm_1'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("train/rvm_2", self.train_rvm['rvm_2'],
-                 on_step=True, on_epoch=True, prog_bar=True)
-        self.log("train/rvm_3", self.train_rvm['rvm_3'],
-                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("train/rvm_2", rvm['rvm_2'],
+                        on_step=True, on_epoch=True, prog_bar=True)
+        self.log("train/rvm_3", rvm['rvm_3'],
+                        on_step=True, on_epoch=True, prog_bar=True)
 
         return {"loss": commit_losses}
 
@@ -130,17 +130,17 @@ class EncodecWaveCompressionModule(LightningModule):
         self.log("test/sisnr", self.test_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.test_rvm(recon_x, orig_x)
-        self.log("test/rvm", self.test_rvm['rvm'],
+        rvm = self.test_rvm(recon_x, orig_x)
+        self.log("test/rvm", rvm['rvm'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("test/rvm_0", self.test_rvm['rvm_0'],
+        self.log("test/rvm_0", rvm['rvm_0'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("test/rvm_1", self.test_rvm['rvm_1'],
+        self.log("test/rvm_1", rvm['rvm_1'],
                  on_step=True, on_epoch=True, prog_bar=True)
-        self.log("test/rvm_2", self.test_rvm['rvm_2'],
-                 on_step=True, on_epoch=True, prog_bar=True)
-        self.log("test/rvm_3", self.test_rvm['rvm_3'],
-                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("test/rvm_2", rvm['rvm_2'],
+                        on_step=True, on_epoch=True, prog_bar=True)
+        self.log("test/rvm_3", rvm['rvm_3'],
+                        on_step=True, on_epoch=True, prog_bar=True)
         return {"loss": commit_losses}
 
     def on_test_epoch_end(self) -> None:
