@@ -20,7 +20,7 @@ class EncodecWaveCompressionModule(LightningModule):
             scheduler: lr_scheduler
         ) -> None:
         super().__init__()
-        self.save_hyperparameters(logger=False)
+        self.save_hyperparameters(logger=False, ignore=[net])
 
         self.net = net
 
