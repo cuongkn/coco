@@ -94,17 +94,18 @@ class AudioDataset(Dataset):
         )
 
         split = split_bands_audio(new_wav, n_bands=self.n_bands, target_sr=self.target_sample_hz)
-        multi_bands = [{"band_"+str(i+1): [split[i], STFTWrapper(split[i]).mel_spectrogram]} for i in range(len(split))]
 
         objects = (
-            {"original_sr": original_sr}, 
+            # {"original_sr": original_sr}, 
             {"target_sr": self.target_sample_hz}, 
-            {"max_duration": self.max_duration},
+            # {"max_duration": self.max_duration},
             # original_wav,
-            {"normalized_audio": (new_wav, STFTWrapper(new_wav).mel_spectrogram)}
+            {"normalized_audio": new_wav},
+            {"band_1": split[0]},
+            {"band_2": split[1]},
+            {"band_3": split[2]},
+            {"band_4": split[3]},
         )
-
-        objects += tuple(multi_bands)
 
         return objects
         

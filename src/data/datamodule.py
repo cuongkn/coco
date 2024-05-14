@@ -89,7 +89,7 @@ if __name__ == "__main__":
     path = rootutils.find_root(search_from=__file__, indicator=".project-root")
     config_path = str(path / "configs" / "data")
 
-    @hydra.main(version_base="1.3", config_path=config_path, config_name="data.yaml")
+    @hydra.main(version_base="1.3", config_path=config_path, config_name="default.yaml")
     def main(cfg: DictConfig):
         print(cfg)
         datamodule: LightningDataModule = hydra.utils.instantiate(cfg)
