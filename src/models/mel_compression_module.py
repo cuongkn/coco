@@ -1,3 +1,4 @@
+import numpy as np
 import rootutils
 import torch
 import torch.nn as nn
@@ -61,7 +62,7 @@ class MelCompressionModule(LightningModule):
             item, _, _ = get_mel_from_wav(item.cpu().squeeze(), stft)
             cache.append(item)
 
-        moments, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
+        moments, commit_losses = self.forward(torch.Tensor(np.array(cache)).to(self.device_wrapper))
 
         return commit_losses.mean(), moments
     
