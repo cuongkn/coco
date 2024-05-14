@@ -34,6 +34,8 @@ class MelCompressionModule(LightningModule):
         # for tracking best so far validation MAE
         self.val_mae_best = MinMetric()
 
+        self.device_wrapper = nn.Parameter(torch.empty(0))
+
     def forward(self, x: torch.Tensor):
         x_hat, commit_losses =  self.net(x)
         return x_hat, commit_losses
@@ -59,7 +61,7 @@ class MelCompressionModule(LightningModule):
             item, _, _ = get_mel_from_wav(item.cpu().squeeze(), stft)
             cache.append(item)
 
-        x_hat, commit_losses = self.forward(cache)
+        x_hat, commit_losses = self.forward(cache.to(self.device_wrapper))
 
         return commit_losses, x, x_hat, sr
     
