@@ -68,7 +68,7 @@ class MelSpectrogramWrapper(nn.Module):
         floor_level (float): Floor level based on human perception (default=1e-5).
     """
     def __init__(self, n_fft: int = 1024, hop_length: int = 256, win_length: Optional[int] = None,
-                 n_mels: int = 80, sample_rate: float = 22050, f_min: float = 0.0, f_max: Optional[float] = None,
+                 n_mels: int = 80, sample_rate: float = 16000, f_min: float = 0.0, f_max: Optional[float] = None,
                  log: bool = True, normalized: bool = False, floor_level: float = 1e-5):
         super().__init__()
         self.n_fft = n_fft
@@ -153,8 +153,7 @@ class MultiScaleMelSpectrogramLoss(nn.Module):
         return loss
 
 if __name__ == "__main__":
-    x1 = torch.rand(1,1,22050)
-    x2 = torch.rand(1,1,22050)
-    # multi = MultiScaleMelSpectrogramLoss(sample_rate=22050)
-    l = reconstruction_loss(x1, x2, sr=22050)
+    x1 = torch.rand(1,1,16000)
+    x2 = torch.rand(1,1,16000)
+    l = reconstruction_loss(x1, x2, sr=16000)
     print(l)

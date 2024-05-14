@@ -80,7 +80,7 @@ class WaveCompressionModule(LightningModule):
     def model_step(self, batch):        
         band = "band_" + str(self.index)
         x, sr, split = batch[3]["normalized_audio"][0], batch[1]["target_sr"], batch[self.index + 3][band][0]
-
+        sr = int(sr.item())
         split_hat, commit_losses = self.forward(split)
 
         #mpd
@@ -100,7 +100,10 @@ class WaveCompressionModule(LightningModule):
         
         loss_d = mpd_loss + msd_loss + msstftd_loss
 
+        print(split.shape)
+        print(split_hat.shape)
         recon_loss = reconstruction_loss(split, split_hat, sr=sr)
+        
         feature_loss = feature_loss(mpd_real_fmap, mpd_gen_fmap) + feature_loss(msd_real_fmap, msd_gen_fmap) + feature_loss(msstftd_real_fmap, msstftd_gen_fmap)
         
         adv_mpd, _ = generator_loss(mpd_gen_logits)
