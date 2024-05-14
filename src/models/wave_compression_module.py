@@ -100,8 +100,6 @@ class WaveCompressionModule(LightningModule):
         
         loss_d = mpd_loss + msd_loss + msstftd_loss
 
-        print(split.shape)
-        print(split_hat.shape)
         recon_loss = reconstruction_loss(split, split_hat, sr=sr)
         
         feature_loss = feature_loss(mpd_real_fmap, mpd_gen_fmap) + feature_loss(msd_real_fmap, msd_gen_fmap) + feature_loss(msstftd_real_fmap, msstftd_gen_fmap)
