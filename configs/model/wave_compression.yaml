@@ -10,7 +10,7 @@ net:
     base_channels: 16
     z_channels: 64
     n_layer_blocks: 3
-    channel_multipliers: [1, 2, 4, 8]
+    channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
     dilations: [1, 3, 9]
     pad_mode: "reflect"
@@ -22,7 +22,7 @@ net:
     base_channels: 16
     z_channels: 64
     n_layer_blocks: 3
-    channel_multipliers: [1, 2, 4, 8]
+    channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
     dilations: [1, 3, 9]
     pad_mode: "reflect"
