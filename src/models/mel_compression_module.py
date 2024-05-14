@@ -63,7 +63,7 @@ class MelCompressionModule(LightningModule):
 
         x_hat, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
 
-        return commit_losses, x, x_hat, sr
+        return commit_losses, cache, x_hat, sr
     
     def training_step(self, batch, batch_idx: int):                      
         commit_losses, orig_x, recon_x, sr = self.model_step(batch)
@@ -72,9 +72,9 @@ class MelCompressionModule(LightningModule):
         self.log("train/loss", self.train_loss,
                     on_step=True, on_epoch=True, prog_bar=True)
 
-        self.train_mae(orig_x, recon_x)
-        self.log("train/mae", self.train_mae,
-                 on_step=False, on_epoch=True, prog_bar=True)
+        # self.train_mae(orig_x, recon_x)
+        # self.log("train/mae", self.train_mae,
+        #          on_step=False, on_epoch=True, prog_bar=True)
 
         return {"loss": commit_losses, "targets": orig_x, "preds": recon_x}
 
@@ -89,18 +89,19 @@ class MelCompressionModule(LightningModule):
         self.log("val/loss", self.val_loss,
                  on_step=True, on_epoch=True, prog_bar=True)
 
-        self.val_mae(orig_x, recon_x)
+        # self.val_mae(orig_x, recon_x)
 
-        self.log("val/mae", self.val_mae,
-                 on_step=True, on_epoch=True, prog_bar=True)
+        # self.log("val/mae", self.val_mae,
+        #          on_step=True, on_epoch=True, prog_bar=True)
 
         return {"loss": commit_losses}
     
     def on_validation_epoch_end(self):
-        mae = self.val_mae.compute()
-        self.val_mae_best(mae)
+        # mae = self.val_mae.compute()
+        # self.val_mae_best(mae)
 
-        self.log("val/mae_best", self.val_mae_best.compute(), prog_bar=True, sync_dist=True)
+        # self.log("val/mae_best", self.val_mae_best.compute(), prog_bar=True, sync_dist=True)
+        pass
 
     def test_step(self, batch, batch_idx: int):
         commit_losses, orig_x, recon_x, sr = self.model_step(batch)
@@ -109,10 +110,10 @@ class MelCompressionModule(LightningModule):
         self.log("test/loss", self.test_loss,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.test_mae(orig_x, recon_x)
+        # self.test_mae(orig_x, recon_x)
 
-        self.log("test/mae", self.test_mae,
-                 on_step=True, on_epoch=True, prog_bar=True)
+        # self.log("test/mae", self.test_mae,
+        #          on_step=True, on_epoch=True, prog_bar=True)
 
         return {"loss": commit_losses}
 
