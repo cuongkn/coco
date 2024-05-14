@@ -37,8 +37,8 @@ class MelCompressionModule(LightningModule):
         self.device_wrapper = nn.Parameter(torch.empty(0))
 
     def forward(self, x: torch.Tensor):
-        x_hat, commit_losses =  self.net(x)
-        return x_hat, commit_losses
+        moments, commit_losses =  self.net(x)
+        return moments, commit_losses
 
     def on_train_start(self) -> None:
         self.val_loss.reset()
@@ -61,12 +61,12 @@ class MelCompressionModule(LightningModule):
             item, _, _ = get_mel_from_wav(item.cpu().squeeze(), stft)
             cache.append(item)
 
-        x_hat, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
+        moments, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
 
-        return commit_losses.mean(), cache, x_hat, sr
+        return commit_losses.mean(), moments
     
     def training_step(self, batch, batch_idx: int):                      
-        commit_losses, orig_x, recon_x, sr = self.model_step(batch)
+        commit_losses, _ = self.model_step(batch)
 
         self.train_loss(commit_losses)
         self.log("train/loss", self.train_loss,
@@ -76,14 +76,14 @@ class MelCompressionModule(LightningModule):
         # self.log("train/mae", self.train_mae,
         #          on_step=False, on_epoch=True, prog_bar=True)
 
-        return {"loss": commit_losses, "targets": orig_x, "preds": recon_x}
+        return {"loss": commit_losses}
 
     def on_train_epoch_end(self) -> None:
         "Lightning hook that is called when a training epoch ends."
         pass
 
     def validation_step(self, batch, batch_idx: int):
-        commit_losses, orig_x, recon_x, sr = self.model_step(batch)
+        commit_losses, _ = self.model_step(batch)
 
         self.val_loss(commit_losses)
         self.log("val/loss", self.val_loss,
@@ -104,7 +104,7 @@ class MelCompressionModule(LightningModule):
         pass
 
     def test_step(self, batch, batch_idx: int):
-        commit_losses, orig_x, recon_x, sr = self.model_step(batch)
+        commit_losses, _ = self.model_step(batch)
 
         self.test_loss(commit_losses)
         self.log("test/loss", self.test_loss,
@@ -121,9 +121,9 @@ class MelCompressionModule(LightningModule):
         """Lightning hook that is called when a test epoch ends."""
         pass
 
-    def predict_step(self, batch, batch_idx: int, dataloader_idx: int = 0):
-        _, _, recon_x, _ = self.model_step(batch)
-        return recon_x 
+    # def predict_step(self, batch, batch_idx: int, dataloader_idx: int = 0):
+    #     _, _, recon_x, _ = self.model_step(batch)
+    #     return recon_x 
     
     def configure_optimizers(self):
         optimizer = self.hparams.optimizer(params=self.net.quantizer.parameters())
