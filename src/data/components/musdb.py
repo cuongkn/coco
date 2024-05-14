@@ -34,7 +34,7 @@ class MUSDBDataset(Dataset):
         sources = ["bass", "drums", "other", "mixture", "vocals"]
         _ = ConcatDataset(
             datasets = [
-                MUSDB_HQ(root=self.data_dir, download=True, sources=source) for source in sources
+                MUSDB_HQ(subset=self.type, root=self.data_dir, download=True, sources=source) for source in sources
             ]
         ) 
         
