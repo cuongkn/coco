@@ -39,14 +39,14 @@ class AudioDataset(Dataset):
             libri_train_clean_100 = LibriDataset(type="train-clean-100")
             musdb_train = MUSDBDataset(type="train")
             nsynth_train = NsynthDataset(type="train")
-            commonvoice_train = CommonVoiceDataset(type="train")
+            # commonvoice_train = CommonVoiceDataset(type="train")
 
-            data = ConcatDataset(datasets=[libri_train_clean_100, musdb_train, nsynth_train, commonvoice_train])
+            data = ConcatDataset(datasets=[libri_train_clean_100, musdb_train, nsynth_train])
 
         elif self.type == "val":
             libri_dev_clean = LibriDataset(type="dev-clean")
             nsynth_val = NsynthDataset(type="valid")
-            commonvoice_val = CommonVoiceDataset(type="valid")
+            # commonvoice_val = CommonVoiceDataset(type="valid")
             musdb_val_test = MUSDBDataset(type="test")
             musdb_split_val_test = [0.8, 0.2]
             val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
@@ -58,13 +58,13 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_dev_clean, musdb_val, nsynth_val, commonvoice_val])
+            data = ConcatDataset(datasets=[libri_dev_clean, musdb_val, nsynth_val])
 
             
         elif self.type == "test":
             libri_test_clean = LibriDataset(type="test-clean")
             nsynth_test = NsynthDataset(type="test")
-            commonvoice_test = CommonVoiceDataset(type="test")
+            # commonvoice_test = CommonVoiceDataset(type="test")
             musdb_val_test = MUSDBDataset(type="test")
             musdb_split_val_test = [0.8, 0.2]
             val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
@@ -76,7 +76,7 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_test_clean, musdb_test, nsynth_test, commonvoice_test])
+            data = ConcatDataset(datasets=[libri_test_clean, musdb_test, nsynth_test])
 
         return data
 
@@ -112,6 +112,10 @@ class AudioDataset(Dataset):
 if __name__ == "__main__":
     ds = AudioDataset(type="train")
     l = ds.__len__()
-    print(l)
-    objects = ds.__getitem__(567)
-    print(objects[1]["target_sr"])
+    for i in range(l):
+        objects = ds.__getitem__(i)
+        if objects[0]["target_sr"] != 16000:
+            print(i)
+    # print(l)
+    # objects = ds.__getitem__(567)
+    # print(objects[1]["target_sr"])
