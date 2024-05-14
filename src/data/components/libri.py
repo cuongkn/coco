@@ -17,11 +17,12 @@ class LibriDataset(Dataset):
         self.sr = self.dataset[0][1]
 
     def prepare_data(self) -> None:
-        directory = os.path.join(self.data_dir, self.type)
+        sub = 'LibriTTS/' + self.type
+        directory = os.path.join(self.data_dir, sub)
 
         if os.path.exists(directory):
             print(f"{self.type} is downloaded")
-            dataset = LIBRITTS(root=self.data_dir, url=self.type, folder_in_archive=self.type)
+            dataset = LIBRITTS(root=directory, url=self.type, folder_in_archive=self.type)
 
         else: 
             Path(directory).mkdir(parents=True, exist_ok=True)
