@@ -98,8 +98,6 @@ class EncodecWaveCompressionModule(LightningModule):
                  on_step=True, on_epoch=True, prog_bar=True)
         
         rvm = self.val_rvm(recon_x, orig_x)
-        self.log("val/rvm", rvm,
-                 on_step=True, on_epoch=True, prog_bar=True)
         self.log("val/rvm", self.rvm['rvm'],
                  on_step=True, on_epoch=True, prog_bar=True)
         self.log("val/rvm_0", self.rvm['rvm_0'],
