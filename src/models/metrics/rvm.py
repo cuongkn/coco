@@ -75,7 +75,7 @@ class RelativeVolumeMel(nn.Module):
         self.melspec = torchaudio.transforms.MelSpectrogram(
             n_mels=n_mels, n_fft=n_fft, hop_length=hop_length,
             normalized=True, sample_rate=sample_rate, power=2,
-            f_min=f_min, f_max=f_max, norm = "slaney", mel_scale = "slaney")
+            norm = "slaney", mel_scale = "slaney")
         self.min_relative_volume = min_relative_volume
         self.max_relative_volume = max_relative_volume
         self.max_initial_gain = max_initial_gain
@@ -113,4 +113,4 @@ class RelativeVolumeMel(nn.Module):
 if __name__ == "__main__":
     x = torch.rand(1,1,24000)
     y = torch.rand(1,1,24000)
-    print(RelativeVolumeMel()(y,x))
+    print(RelativeVolumeMel()(y,x)['rvm'])

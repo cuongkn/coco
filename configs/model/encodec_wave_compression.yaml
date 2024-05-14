@@ -1,0 +1,21 @@
+_target_: src.models.EncodecWaveCompressionModule
+
+net:
+  _target_: src.models.encodec.EncodecWaveCompression
+
+  quantizer:
+    _target_: src.models.quantization.LFQ
+    dim: 225
+    codebook_size: 65536
+    
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: True
+  lr: 1e-5
+  betas: [0.8, 0.99]
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ExponentialLR
+  _partial_: true
+  gamma: 0.999996

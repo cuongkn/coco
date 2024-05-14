@@ -17,9 +17,9 @@ class EncodecWaveCompression(nn.Module):
 
     def forward(self, x: torch.Tensor):
         x = self.encodec.encoder(x)
-        x = rearrange(x, 'b c n -> b n c')
+        # x = rearrange(x, 'b c n -> b n c')
         x, _, commit_losses = self.quantizer(x)
-        x = rearrange(x, 'b n c -> b c n')
+        # x = rearrange(x, 'b n c -> b c n')
         x = self.encodec.decoder(x)
         return x, commit_losses
 
