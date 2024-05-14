@@ -22,7 +22,7 @@ class LibriDataset(Dataset):
 
         if os.path.exists(directory):
             print(f"{self.type} is downloaded")
-            dataset = LIBRITTS(root=os.path.join(self.data_dir, 'LibriTTS/'), url=self.type, folder_in_archive=self.type)
+            dataset = LIBRITTS(root=os.path.join(self.data_dir, 'LibriTTS/'), url=self.type)
 
         else: 
             Path(directory).mkdir(parents=True, exist_ok=True)
