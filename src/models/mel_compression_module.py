@@ -61,7 +61,7 @@ class MelCompressionModule(LightningModule):
             item, _, _ = get_mel_from_wav(item.cpu().squeeze(), stft)
             cache.append(item)
 
-        x_hat, commit_losses = self.forward(cache.to(self.device_wrapper))
+        x_hat, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
 
         return commit_losses, x, x_hat, sr
     
