@@ -7,7 +7,7 @@ net:
     _target_: src.models.quantization.GroupedResidualLFQ
     dim: 25
     codebook_size: 512
-    num_quantizers: 8
+    num_quantizers: 4
     groups: 1
     quantize_dropout: True
     quantize_dropout_cutoff_index: 1
