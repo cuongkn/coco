@@ -154,7 +154,7 @@ class WaveCompressionModule(LightningModule):
         self.log("val/loss_g", self.val_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
 
-        self.val_sisnr = self.val_sisnr(orig_x, recon_x)
+        self.val_sisnr(orig_x, recon_x)
         # val_stoi = self.val_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
         # val_pesq = self.val_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
@@ -192,7 +192,7 @@ class WaveCompressionModule(LightningModule):
         self.log("test/loss_g", self.test_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.test_sisnr = self.test_sisnr(orig_x, recon_x)
+        self.test_sisnr(orig_x, recon_x)
         # test_stoi = self.test_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
         # test_pesq = self.test_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
