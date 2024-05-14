@@ -53,7 +53,7 @@ class EncodecWaveCompressionModule(LightningModule):
 
         sr = int(sr[0].item())
         
-        x_hat, commit_losses = self.forward(x_hat)
+        x_hat, commit_losses = self.forward(x)
 
         return commit_losses.mean(), x, x_hat
     
