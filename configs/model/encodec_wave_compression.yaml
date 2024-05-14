@@ -5,7 +5,7 @@ net:
 
   quantizer:
     _target_: src.models.quantization.LFQ
-    dim: 225
+    dim: 75
     codebook_size: 65536
     
 
