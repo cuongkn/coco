@@ -10,6 +10,7 @@ net:
     use_code_agnostic_commit_loss: True
     entropy_loss_weight: 0.01
     commitment_loss_weight: 0.01
+    cosine_sim_project_in: True
     
 
 optimizer:
