@@ -28,7 +28,12 @@ class MelCompression(nn.Module):
     def forward(self, x: torch.Tensor):
         x = self.vae.encoder(x.unsqueeze(0))
         moments = self.vae.quant_conv(x)
+        moments = rearrange(moments, 'b h w c -> b c h w')
+        b, c, h, w = moments.shape
+        moments = moments.view(b, c, h*w)
         moments, _, commit_losses = self.quantizer(moments)
+        moments = moments.view(b, c, h, w)
+        moments = rearrange(moments, 'b c h w -> b h w c')
         posterior = DiagonalGaussianDistribution(moments)
         z = posterior.mode()
         z = self.vae.post_quant_conv(z)
