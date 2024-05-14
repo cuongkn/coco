@@ -1,2 +1,3 @@
 from .wave_compression_module import WaveCompressionModule
 from .mel_compression_module import MelCompressionModule
+from .encodec_wave_compression_module import EncodecWaveCompressionModule
