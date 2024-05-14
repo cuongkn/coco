@@ -178,8 +178,8 @@ class WaveCompressionModule(LightningModule):
         # self.val_pesq_best(pesq)
 
         self.log("val/sisnr_best", self.val_sisnr_best.compute(), prog_bar=True, sync_dist=True)
-        self.log("val/stoi_best", self.val_stoi_best.compute(), prog_bar=True, sync_dist=True)
-        self.log("val/pesq_best", self.val_pesq_best.compute(), prog_bar=True, sync_dist=True)
+        # self.log("val/stoi_best", self.val_stoi_best.compute(), prog_bar=True, sync_dist=True)
+        # self.log("val/pesq_best", self.val_pesq_best.compute(), prog_bar=True, sync_dist=True)
 
     def test_step(self, batch, batch_idx: int):
         loss_d, loss_g, recon_x, orig_x, sr = self.model_step(batch)
