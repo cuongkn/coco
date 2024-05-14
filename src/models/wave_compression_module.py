@@ -127,8 +127,8 @@ class WaveCompressionModule(LightningModule):
                     on_step=True, on_epoch=True, prog_bar=True)
 
         self.train_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.train_stoi(orig_x, recon_x, sr)
-        self.train_pesq(orig_x, recon_x, sr)
+        self.train_stoi(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
+        self.train_pesq(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
 
         self.log("train/sisnr", self.train_sisnr,
                  on_step=False, on_epoch=True, prog_bar=True)
@@ -154,8 +154,8 @@ class WaveCompressionModule(LightningModule):
                  on_step=True, on_epoch=True, prog_bar=True)
 
         self.val_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.val_stoi(orig_x, recon_x, sr)
-        self.val_pesq(orig_x, recon_x, sr)
+        self.val_stoi(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
+        self.val_pesq(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
 
         self.log("val/sisnr", self.val_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
@@ -192,8 +192,8 @@ class WaveCompressionModule(LightningModule):
                  on_step=True, on_epoch=True, prog_bar=True)
         
         self.test_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
-        self.test_stoi(orig_x, recon_x, sr)
-        self.test_pesq(orig_x, recon_x, sr)
+        self.test_stoi(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
+        self.test_pesq(orig_x.cpu().numpy(), recon_x.cpu().numpy(), sr)
 
         self.log("test/sisnr", self.test_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
