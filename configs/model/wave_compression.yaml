@@ -7,9 +7,9 @@ net:
   encoder:
     _target_: src.models.ae.WaveEncoder
     in_channels: 1
-    base_channels: 32
-    z_channels: 128
-    n_layer_blocks: 3
+    base_channels: 16
+    z_channels: 32
+    n_layer_blocks: 1
     channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
     dilations: [1, 3, 9]
@@ -19,9 +19,9 @@ net:
   decoder:
     _target_: src.models.ae.WaveDecoder
     in_channels: 1
-    base_channels: 32
-    z_channels: 128
-    n_layer_blocks: 3
+    base_channels: 16
+    z_channels: 32
+    n_layer_blocks: 1
     channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
     dilations: [1, 3, 9]
@@ -30,10 +30,10 @@ net:
     compress: 2
   quantizer:
     _target_: src.models.quantization.GroupedResidualLFQ
-    dim: 128
-    codebook_size: 1024
-    num_quantizers: 8
-    groups: 2
+    dim: 32
+    codebook_size: 512
+    num_quantizers: 4
+    groups: 1
     quantize_dropout: True
     quantize_dropout_cutoff_index: 1
     quantize_dropout_multiple_of: 1
