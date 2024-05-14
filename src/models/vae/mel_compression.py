@@ -26,7 +26,7 @@ class MelCompression(nn.Module):
         self.quantizer = quantizer
 
     def forward(self, x: torch.Tensor):
-        x = self.vae.encoder(x.unsqueeze(0))
+        x = self.vae.encoder(x.unsqueeze(1))
         moments = self.vae.quant_conv(x)
         b, h, w, c = moments.shape
         moments = moments.view(b, h*w, c)
