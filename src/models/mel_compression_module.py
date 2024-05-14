@@ -126,7 +126,7 @@ class MelCompressionModule(LightningModule):
         return recon_x 
     
     def configure_optimizers(self):
-        optimizer = self.hparams.optimizer(params=self.net.parameters())
+        optimizer = self.hparams.optimizer(params=self.net.quantizer.parameters())
         if self.hparams.scheduler is not None:
             scheduler = self.hparams.scheduler(optimizer=optimizer)
 
