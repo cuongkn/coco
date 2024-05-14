@@ -64,7 +64,7 @@ class WaveCompressionModule(LightningModule):
         # self.val_stoi_best = MaxMetric()
         # self.val_pesq_best = MaxMetric()
 
-        self.device_wrapper = nn.Parameter(torch.empty(0))
+        # self.device_wrapper = nn.Parameter(torch.empty(0))
 
     def forward(self, x: torch.Tensor):
         x_hat, commit_losses =  self.net(x)
@@ -127,7 +127,7 @@ class WaveCompressionModule(LightningModule):
         self.log("train/loss_d", self.train_loss_d,
                     on_step=True, on_epoch=True, prog_bar=True)
 
-        self.train_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        self.train_sisnr(orig_x, recon_x)
         # train_stoi = self.train_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
         # train_pesq = self.train_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
@@ -154,7 +154,7 @@ class WaveCompressionModule(LightningModule):
         self.log("val/loss_g", self.val_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
 
-        self.val_sisnr = self.val_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        self.val_sisnr = self.val_sisnr(orig_x, recon_x)
         # val_stoi = self.val_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
         # val_pesq = self.val_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
@@ -192,7 +192,7 @@ class WaveCompressionModule(LightningModule):
         self.log("test/loss_g", self.test_loss_g,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.test_sisnr = self.test_sisnr(orig_x, recon_x, device=self.device_wrapper.device)
+        self.test_sisnr = self.test_sisnr(orig_x, recon_x)
         # test_stoi = self.test_stoi(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
         # test_pesq = self.test_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
