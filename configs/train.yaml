@@ -5,7 +5,7 @@
 defaults:
   - _self_
   - data: default
-  - model: wave_compression
+  - model: mel_compression
   - callbacks: default
   - logger: wandb # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
   - trainer: mps
@@ -29,7 +29,7 @@ defaults:
 logger:
   wandb:
     name: "${now:%Y-%m-%d}_${now:%H-%M-%S}"
-    project: "wave-compression"
+    project: "mel-compression"
     tags: ${tags}
     group: ${model.index}
     id: null # pass correct id to resume experiment! (if ckpt_path is not null)

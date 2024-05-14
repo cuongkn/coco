@@ -20,7 +20,7 @@ data:
 logger:
   wandb:
     name: "${now:%Y-%m-%d}_${now:%H-%M-%S}"
-    project: "wave-compression"
+    project: "audio-compression"
     tags: ${tags}
     group: ${model.index}
     id: null # pass correct id to resume experiment! (if ckpt_path is not null)

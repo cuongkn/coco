@@ -33,7 +33,11 @@ julius
 speechbrain
 ipython
 matplotlib
+diffusers 
+transformers 
+accelerate
 
+batch-pystoi
 pystoi
 pesq
 einx

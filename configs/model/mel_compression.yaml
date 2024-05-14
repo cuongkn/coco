@@ -1,0 +1,25 @@
+_target_: src.models.MelCompressionModule
+
+net:
+  _target_: src.models.vae.MelCompression
+
+  quantizer:
+    _target_: src.models.quantization.GroupedResidualLFQ
+    dim: 100
+    codebook_size: 1024
+    num_quantizers: 8
+    groups: 1
+    quantize_dropout: True
+    quantize_dropout_cutoff_index: 1
+    quantize_dropout_multiple_of: 1
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: True
+  lr: 1e-5
+  betas: [0.8, 0.99]
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ExponentialLR
+  _partial_: true
+  gamma: 0.999996

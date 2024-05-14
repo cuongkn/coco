@@ -1,0 +1,28 @@
+defaults:
+  - override /data: default
+  - override /model: mel_compression
+  - override /trainer: mps
+  - override /logger: wandb
+
+seed: 12345
+
+task_name: "train_mel_compression"
+
+trainer:
+  max_epochs: 100
+  devices: 1
+  check_val_every_n_epoch: 5
+
+data:
+  batch_size: 32
+  num_workers: 4
+
+logger:
+  wandb:
+    name: "${now:%Y-%m-%d}_${now:%H-%M-%S}"
+    project: "mel-compression"
+    tags: ${tags}
+    group: ${model.index}
+    id: null # pass correct id to resume experiment! (if ckpt_path is not null)
+
+ckpt_path: null # simply provide checkpoint path to resume training
