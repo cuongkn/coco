@@ -2,6 +2,7 @@ import numpy as np
 import rootutils
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.optim import Optimizer, lr_scheduler
 from lightning import LightningModule
 from torchmetrics import MaxMetric, MeanMetric, MinMetric
@@ -55,12 +56,14 @@ class EncodecWaveCompressionModule(LightningModule):
         
         x_hat, commit_losses = self.forward(x)
 
-        return commit_losses.mean(), x, x_hat
+        loss = F.l1_loss(x_hat, x) + commit_losses
+
+        return loss, x, x_hat
     
     def training_step(self, batch, batch_idx: int):                      
-        commit_losses, orig_x, recon_x = self.model_step(batch)
+        loss, orig_x, recon_x = self.model_step(batch)
 
-        self.train_loss(commit_losses)
+        self.train_loss(loss)
         self.log("train/loss", self.train_loss,
                     on_step=True, on_epoch=True, prog_bar=True)
 
@@ -80,16 +83,16 @@ class EncodecWaveCompressionModule(LightningModule):
         self.log("train/rvm_3", rvm['rvm_3'],
                         on_step=True, on_epoch=True, prog_bar=True)
 
-        return {"loss": commit_losses}
+        return {"loss": loss}
 
     def on_train_epoch_end(self) -> None:
         "Lightning hook that is called when a training epoch ends."
         pass
 
     def validation_step(self, batch, batch_idx: int):
-        commit_losses, orig_x, recon_x = self.model_step(batch)
+        loss, orig_x, recon_x = self.model_step(batch)
 
-        self.val_loss(commit_losses)
+        self.val_loss(loss)
         self.log("val/loss", self.val_loss,
                  on_step=True, on_epoch=True, prog_bar=True)
 
@@ -110,7 +113,7 @@ class EncodecWaveCompressionModule(LightningModule):
                         on_step=True, on_epoch=True, prog_bar=True)
 
 
-        return {"loss": commit_losses}
+        return {"loss": loss}
     
     def on_validation_epoch_end(self):
         sisnr = self.val_sisnr.compute()
@@ -120,9 +123,9 @@ class EncodecWaveCompressionModule(LightningModule):
         pass
 
     def test_step(self, batch, batch_idx: int):
-        commit_losses, orig_x, recon_x = self.model_step(batch)
+        loss, orig_x, recon_x = self.model_step(batch)
 
-        self.test_loss(commit_losses)
+        self.test_loss(loss)
         self.log("test/loss", self.test_loss,
                  on_step=True, on_epoch=True, prog_bar=True)
         
@@ -141,7 +144,7 @@ class EncodecWaveCompressionModule(LightningModule):
                         on_step=True, on_epoch=True, prog_bar=True)
         self.log("test/rvm_3", rvm['rvm_3'],
                         on_step=True, on_epoch=True, prog_bar=True)
-        return {"loss": commit_losses}
+        return {"loss": loss}
 
     def on_test_epoch_end(self) -> None:
         """Lightning hook that is called when a test epoch ends."""
