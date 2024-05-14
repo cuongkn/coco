@@ -4,7 +4,6 @@ import torch.nn as nn
 import rootutils
 from diffusers import AudioLDMPipeline
 
-
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.models.vae.distributions import DiagonalGaussianDistribution
@@ -17,7 +16,7 @@ class MelCompression(nn.Module):
             quantizer: nn.Module
         ) -> None:
         super().__init__()
-        
+
         vae = AudioLDMPipeline.from_pretrained("cvssp/audioldm-m-full").vae
 
         for param in vae.parameters():
