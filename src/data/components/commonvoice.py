@@ -30,8 +30,6 @@ class CommonVoiceDataset(Dataset):
         
         self.dataset = self.prepare_data()
 
-        self.sr = self.dataset[0][1]
-
     def prepare_data(self):
         api = "https://commonvoice.mozilla.org/api/v1/bucket/dataset/cv-corpus-1%2Fen.tar.gz"
         url = json.loads(requests.request("GET", api).text)['url']
@@ -86,7 +84,6 @@ if __name__ == "__main__":
     ds = CommonVoiceDataset(type="test")
     l = ds.__len__()
     print(l)
-    print(ds.sr)
     an_item = ds.__getitem__(0)
     print(an_item)
     

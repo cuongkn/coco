@@ -22,7 +22,6 @@ class MUSDBDataset(Dataset):
         self.prepare_data()
 
         self.dataset = glob.glob(os.path.join(self.data_dir, self.audio_dir, '**/*.wav'), recursive=True)
-        _, self.sr = torchaudio.load(self.dataset[0])
 
     def prepare_data(self):        
         if os.path.exists(os.path.join(self.data_dir, self.audio_dir)):
@@ -49,5 +48,4 @@ if __name__ == "__main__":
     dataset = MUSDBDataset(type="train")
     an_item = dataset[9][0]
     print(an_item.shape)
-    print(dataset.sr)
     print(an_item)

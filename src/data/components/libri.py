@@ -14,7 +14,6 @@ class LibriDataset(Dataset):
         self.type = type
 
         self.dataset = self.prepare_data()
-        self.sr = self.dataset[0][1]
 
     def prepare_data(self) -> None:
         sub = 'LibriTTS/' + self.type
@@ -43,4 +42,3 @@ if __name__ == "__main__":
         an_item = dataset.__getitem__(0)
         print(an_item)
         print(len(an_item[0]))
-        print(dataset.sr)

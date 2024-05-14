@@ -26,7 +26,6 @@ class NsynthDataset(Dataset):
         
         self.prepare_data()
         self.files = glob.glob(os.path.join(self.data_dir, self.audio_dir, "*.wav"))
-        _, self.sr = torchaudio.load(self.files[0])
 
     
     def __len__(self):
@@ -73,7 +72,6 @@ class NsynthDataset(Dataset):
 if __name__ == "__main__":
     for type_data in ['train', 'valid', 'test']:
         dataset = NsynthDataset(type=type_data)
-        print(dataset.sr)
         an_item = dataset[0][0]
         print(an_item)
         print(f'type of each item: {type(an_item)}')
