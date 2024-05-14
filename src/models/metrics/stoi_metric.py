@@ -1,11 +1,19 @@
 from pystoi import stoi
+import rootutils
 import torch
+
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.utils.audio.process import resample_audio
 
 
-def cal_stoi(orig: torch.Tensor, recon: torch.Tensor, sr: int):
+def cal_stoi(orig, recon, sr: int):
     if sr != 16000:
         orig = resample_audio(orig, sr, 16000)
         recon = resample_audio(recon, sr, 16000)
     return stoi(orig, recon, sr, extended=False)
+
+if __name__ == "__main__":
+    x = torch.Tensor(1,16000)
+    y = torch.Tensor(1,16000)
+    print(cal_stoi(x,y,16000))
