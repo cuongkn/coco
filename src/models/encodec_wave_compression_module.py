@@ -97,19 +97,19 @@ class EncodecWaveCompressionModule(LightningModule):
         self.log("val/sisnr", self.val_sisnr,
                  on_step=True, on_epoch=True, prog_bar=True)
         
-        self.val_rvm(recon_x, orig_x)
-        self.log("val/rvm", self.val_rvm,
+        rvm = self.val_rvm(recon_x, orig_x)
+        self.log("val/rvm", rvm,
                  on_step=True, on_epoch=True, prog_bar=True)
-        # self.log("val/rvm", self.val_rvm['rvm'],
-        #          on_step=True, on_epoch=True, prog_bar=True)
-        # self.log("val/rvm_0", self.val_rvm['rvm_0'],
-        #          on_step=True, on_epoch=True, prog_bar=True)
-        # self.log("val/rvm_1", self.val_rvm['rvm_1'],
-        #          on_step=True, on_epoch=True, prog_bar=True)
-        # self.log("val/rvm_2", self.val_rvm['rvm_2'],
-        #                 on_step=True, on_epoch=True, prog_bar=True)
-        # self.log("val/rvm_3", self.val_rvm['rvm_3'],
-        #                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("val/rvm", self.rvm['rvm'],
+                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("val/rvm_0", self.rvm['rvm_0'],
+                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("val/rvm_1", self.rvm['rvm_1'],
+                 on_step=True, on_epoch=True, prog_bar=True)
+        self.log("val/rvm_2", self.rvm['rvm_2'],
+                        on_step=True, on_epoch=True, prog_bar=True)
+        self.log("val/rvm_3", self.rvm['rvm_3'],
+                        on_step=True, on_epoch=True, prog_bar=True)
 
 
         return {"loss": commit_losses}
