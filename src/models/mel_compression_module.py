@@ -54,9 +54,12 @@ class MelCompressionModule(LightningModule):
             sampling_rate=sr,
             mel_fmin=0,
             mel_fmax=8000,)
-        x, _, _ = get_mel_from_wav(x.cpu().squeeze(), stft)
+        cache = []
+        for item in x:
+            item, _, _ = get_mel_from_wav(item.cpu().squeeze(), stft)
+            cache.append(item)
 
-        x_hat, commit_losses = self.forward(x)
+        x_hat, commit_losses = self.forward(cache)
 
         return commit_losses, x, x_hat, sr
     
