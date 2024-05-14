@@ -63,7 +63,7 @@ class MelCompressionModule(LightningModule):
 
         x_hat, commit_losses = self.forward(torch.Tensor(cache).to(self.device_wrapper))
 
-        return commit_losses, cache, x_hat, sr
+        return commit_losses.mean(), cache, x_hat, sr
     
     def training_step(self, batch, batch_idx: int):                      
         commit_losses, orig_x, recon_x, sr = self.model_step(batch)
