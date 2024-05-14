@@ -80,7 +80,7 @@ class WaveCompressionModule(LightningModule):
     def model_step(self, batch):        
         band = "band_" + str(self.index)
         x, sr, split = batch[3]["normalized_audio"][0], batch[1]["target_sr"], batch[self.index + 3][band][0]
-        sr = int(sr.item())
+        sr = int(sr[0].item())
         split_hat, commit_losses = self.forward(split)
 
         #mpd

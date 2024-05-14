@@ -113,4 +113,4 @@ if __name__ == "__main__":
     l = ds.__len__()
     print(l)
     objects = ds.__getitem__(567)
-    print(objects)
+    print(objects[1]["target_sr"])
