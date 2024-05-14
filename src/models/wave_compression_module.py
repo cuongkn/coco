@@ -102,14 +102,14 @@ class WaveCompressionModule(LightningModule):
 
         recon_loss = reconstruction_loss(split, split_hat, sr=sr)
         
-        feature_loss = feature_loss(mpd_real_fmap, mpd_gen_fmap) + feature_loss(msd_real_fmap, msd_gen_fmap) + feature_loss(msstftd_real_fmap, msstftd_gen_fmap)
+        feat_loss = feature_loss(mpd_real_fmap, mpd_gen_fmap) + feature_loss(msd_real_fmap, msd_gen_fmap) + feature_loss(msstftd_real_fmap, msstftd_gen_fmap)
         
         adv_mpd, _ = generator_loss(mpd_gen_logits)
         adv_msd, _ = generator_loss(msd_gen_logits)
         adv_msstftd, _ = generator_loss(msstftd_gen_logits)
         adv_loss = adv_mpd + adv_msd + adv_msstftd
 
-        loss_g = recon_loss + feature_loss + adv_loss + commit_losses*10
+        loss_g = recon_loss + feat_loss + adv_loss + commit_losses*10
 
         return loss_d, loss_g, split, split_hat, sr
     
