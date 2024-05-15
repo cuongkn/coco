@@ -111,11 +111,11 @@ class AudioDataset(Dataset):
         
 if __name__ == "__main__":
     ds = AudioDataset(type="train")
-    l = ds.__len__()
-    for i in range(l):
-        objects = ds.__getitem__(i)
-        if objects[0]["target_sr"] != 16000:
-            print(i)
+    # l = ds.__len__()
+    # for i in range(l):
+    #     objects = ds.__getitem__(i)
+    #     if objects[0]["target_sr"] != 16000:
+    #         print(i)
     # print(l)
     # objects = ds.__getitem__(567)
     # print(objects[1]["target_sr"])
