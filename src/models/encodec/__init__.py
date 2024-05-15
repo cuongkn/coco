@@ -1,0 +1,1 @@
+from .encodec_wave_compression import EncodecWaveCompression

@@ -18,7 +18,7 @@ class AudioDataset(Dataset):
     def __init__(
             self,
             type: str,
-            target_sample_hz: int = 16000,
+            target_sample_hz: int = 24000,
             target_channels: int = 1,
             max_duration: float = 1,
             n_bands: int = 4        
@@ -41,7 +41,7 @@ class AudioDataset(Dataset):
             nsynth_train = NsynthDataset(type="train")
             # commonvoice_train = CommonVoiceDataset(type="train")
 
-            data = ConcatDataset(datasets=[libri_train_clean_100])
+            data = ConcatDataset(datasets=[libri_train_clean_100, musdb_train, nsynth_train])
 
         elif self.type == "val":
             libri_dev_clean = LibriDataset(type="dev-clean")
@@ -58,7 +58,7 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_dev_clean])
+            data = ConcatDataset(datasets=[libri_dev_clean, musdb_val, nsynth_val])
 
             
         elif self.type == "test":
@@ -76,7 +76,7 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_test_clean])
+            data = ConcatDataset(datasets=[libri_test_clean, musdb_test, nsynth_test])
 
         return data
 
@@ -111,11 +111,14 @@ class AudioDataset(Dataset):
         
 if __name__ == "__main__":
     ds = AudioDataset(type="train")
-    l = ds.__len__()
-    for i in range(l):
-        objects = ds.__getitem__(i)
-        if objects[0]["target_sr"] != 16000:
-            print(i)
+    ds = AudioDataset(type="val")
+    ds = AudioDataset(type="test")
+    
+    # l = ds.__len__()
+    # for i in range(l):
+    #     objects = ds.__getitem__(i)
+    #     if objects[0]["target_sr"] != 16000:
+    #         print(i)
     # print(l)
     # objects = ds.__getitem__(567)
     # print(objects[1]["target_sr"])
