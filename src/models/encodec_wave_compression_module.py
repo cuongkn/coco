@@ -56,9 +56,9 @@ class EncodecWaveCompressionModule(LightningModule):
         
         x_hat, commit_losses = self.forward(x)
 
-        loss = F.l1_loss(x_hat, x) + commit_losses
+        # loss = F.l1_loss(x_hat, x) + commit_losses
 
-        return loss, x, x_hat
+        return commit_losses, x, x_hat
     
     def training_step(self, batch, batch_idx: int):                      
         loss, orig_x, recon_x = self.model_step(batch)
