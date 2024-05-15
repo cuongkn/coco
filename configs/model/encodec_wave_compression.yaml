@@ -14,10 +14,10 @@ net:
     
 
 optimizer:
-  _target_: torch.optim.AdamW
+  _target_: torch.optim.Adam
   _partial_: True
-  lr: 1e-5
-  betas: [0.8, 0.99]
+  lr: 1e-4
+  betas: [0.5, 0.9]
 
 scheduler:
   _target_: torch.optim.lr_scheduler.ExponentialLR
