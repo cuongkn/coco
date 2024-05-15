@@ -18,7 +18,7 @@ class AudioDataset(Dataset):
     def __init__(
             self,
             type: str,
-            target_sample_hz: int = 24000,
+            target_sample_hz: int = 16000,
             target_channels: int = 1,
             max_duration: float = 1,
             n_bands: int = 4        
