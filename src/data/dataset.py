@@ -111,6 +111,9 @@ class AudioDataset(Dataset):
         
 if __name__ == "__main__":
     ds = AudioDataset(type="train")
+    ds = AudioDataset(type="val")
+    ds = AudioDataset(type="test")
+    
     # l = ds.__len__()
     # for i in range(l):
     #     objects = ds.__getitem__(i)
