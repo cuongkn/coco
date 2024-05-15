@@ -12,12 +12,16 @@ net:
     quantize_dropout: True
     quantize_dropout_cutoff_index: 1
     quantize_dropout_multiple_of: 1
+    use_code_agnostic_commit_loss: True
+    entropy_loss_weight: 0.001
+    commitment_loss_weight: 0.001
+    cosine_sim_project_in: True
 
 optimizer:
   _target_: torch.optim.AdamW
   _partial_: True
   lr: 1e-5
-  betas: [0.8, 0.99]
+  betas: [0.5, 0.9]
 
 scheduler:
   _target_: torch.optim.lr_scheduler.ExponentialLR
