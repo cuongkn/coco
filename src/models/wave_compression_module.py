@@ -84,26 +84,26 @@ class WaveCompressionModule(LightningModule):
         band = "band_" + str(self.index)
         x, sr, split = batch[1]["normalized_audio"], batch[0]["target_sr"], batch[self.index + 1][band]
         sr = int(sr[0].item())
-        split_hat, commit_losses = self.forward(split)
+        split_hat, commit_losses = self.forward(x)
 
         #mpd
-        mpd_real_logits, mpd_real_fmap = self.mpd(split)
+        mpd_real_logits, mpd_real_fmap = self.mpd(x)
         mpd_gen_logits, mpd_gen_fmap = self.mpd(split_hat.detach())
         mpd_loss, mpd_loss_real, mpd_loss_gen = discriminator_loss(mpd_real_logits, mpd_gen_logits) 
         
         #msd
-        msd_real_logits, msd_real_fmap = self.msd(split)
+        msd_real_logits, msd_real_fmap = self.msd(x)
         msd_gen_logits, msd_gen_fmap = self.msd(split_hat.detach())
         msd_loss, msd_loss_real, msd_loss_gen = discriminator_loss(msd_real_logits, msd_gen_logits) 
         
         #msstftd
-        msstftd_real_logits, msstftd_real_fmap = self.msstftd(split)
+        msstftd_real_logits, msstftd_real_fmap = self.msstftd(x)
         msstftd_gen_logits, msstftd_gen_fmap = self.msstftd(split_hat.detach())
         msstftd_loss, msstftd_loss_real, msstftd_loss_gen = discriminator_loss(msstftd_real_logits, msstftd_gen_logits)     
         
         loss_d = mpd_loss + msd_loss + msstftd_loss
 
-        recon_loss = reconstruction_loss(split, split_hat, sr=sr)
+        recon_loss = reconstruction_loss(x, split_hat, sr=sr)
         
         feat_loss = feature_loss(mpd_real_fmap, mpd_gen_fmap) + feature_loss(msd_real_fmap, msd_gen_fmap) + feature_loss(msstftd_real_fmap, msstftd_gen_fmap)
         
@@ -114,7 +114,7 @@ class WaveCompressionModule(LightningModule):
 
         loss_g = recon_loss + feat_loss * 100 + adv_loss + commit_losses
 
-        return loss_d, loss_g, split, split_hat, sr
+        return loss_d, loss_g, x, split_hat, sr
     
     def training_step(self, batch, batch_idx: int):                      
         loss_d, loss_g, orig_x, recon_x, sr = self.model_step(batch)
