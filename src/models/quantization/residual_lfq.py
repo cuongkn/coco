@@ -247,7 +247,7 @@ class GroupedResidualLFQ(Module):
     ):
         shape, split_dim = x.shape, self.split_dim
 
-        assert shape[split_dim] == self.dim
+        assert shape[split_dim] == self.dim,  f"Assertion failed: shape[split_dim] = {shape[split_dim]}, self.dim = {self.dim}"
 
         # split the feature dimension into groups
 
