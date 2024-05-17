@@ -8,7 +8,7 @@ net:
     _target_: src.models.ae.WaveEncoder
     in_channels: 1
     base_channels: 16
-    z_channels: 64
+    z_channels: 128
     n_layer_blocks: 3
     channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
@@ -20,7 +20,7 @@ net:
     _target_: src.models.ae.WaveDecoder
     in_channels: 1
     base_channels: 16
-    z_channels: 64
+    z_channels: 128
     n_layer_blocks: 3
     channel_multipliers: [2, 4, 8, 16]
     strides: [2, 4, 5, 8]
@@ -30,13 +30,15 @@ net:
     compress: 2
   quantizer:
     _target_: src.models.quantization.GroupedResidualLFQ
-    dim: 64
-    codebook_size: 1024
-    num_quantizers: 8
-    groups: 1
+    dim: 128
+    codebook_size: 65536
+    num_quantizers: 4
+    groups: 8
     quantize_dropout: True
-    quantize_dropout_cutoff_index: 1
-    quantize_dropout_multiple_of: 1
+    use_code_agnostic_commit_loss: True
+    entropy_loss_weight: 0.1
+    commitment_loss_weight: 0.25
+    cosine_sim_project_in: True
 
 mpd:
   _target_: src.models.discriminators.MultiPeriodDiscriminator
@@ -51,13 +53,13 @@ msstftd:
 optimizer_d:
   _target_: torch.optim.AdamW
   _partial_: True
-  lr: 1e-5
+  lr: 1e-4
   betas: [0.8, 0.99]
 
 optimizer_g:
   _target_: torch.optim.AdamW
   _partial_: true
-  lr: 1e-5
+  lr: 1e-4
   betas: [0.8, 0.99]
 
 scheduler_g:

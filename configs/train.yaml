@@ -5,7 +5,7 @@
 defaults:
   - _self_
   - data: default
-  - model: encodec_wave_compression
+  - model: wave_compression
   - callbacks: default
   - logger: wandb # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
   - trainer: mps
