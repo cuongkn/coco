@@ -132,7 +132,7 @@ class WaveCompressionModule(LightningModule):
         # train_pesq = self.train_pesq(orig_x.squeeze(1).cpu().numpy(), recon_x.squeeze(1).cpu().numpy(), sr)
 
         self.log("train/sisnr", self.train_sisnr,
-                 on_step=False, on_epoch=True, prog_bar=True)
+                 on_step=True, on_epoch=True, prog_bar=True)
         # self.log("train/stoi", train_stoi,
         #          on_step=False, on_epoch=True, prog_bar=True)        
         # self.log("train/pesq", train_pesq,
