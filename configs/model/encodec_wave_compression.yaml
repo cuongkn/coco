@@ -4,14 +4,15 @@ net:
   _target_: src.models.encodec.EncodecWaveCompression
 
   quantizer:
-    _target_: src.models.quantization.LFQ
-    dim: 75
+    _target_: src.models.quantization.GroupedResidualLFQ
+    dim: 16
     codebook_size: 65536
+    groups: 8
     use_code_agnostic_commit_loss: True
-    entropy_loss_weight: 0.001
-    commitment_loss_weight: 0.001
+    entropy_loss_weight: 0.1
+    commitment_loss_weight: 0.25
     cosine_sim_project_in: True
-    
+    quantize_dropout: True
 
 optimizer:
   _target_: torch.optim.AdamW

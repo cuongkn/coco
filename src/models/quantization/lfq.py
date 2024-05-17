@@ -210,7 +210,7 @@ class LFQ(Module):
     def forward(
         self,
         x,
-        inv_temperature = 10.,
+        inv_temperature = 50.,
         return_loss_breakdown = False,
         mask = None,
     ):

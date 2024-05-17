@@ -18,7 +18,7 @@ class AudioDataset(Dataset):
     def __init__(
             self,
             type: str,
-            target_sample_hz: int = 16000,
+            target_sample_hz: int = 24000,
             target_channels: int = 1,
             max_duration: float = 1,
             n_bands: int = 4        
@@ -41,7 +41,7 @@ class AudioDataset(Dataset):
             nsynth_train = NsynthDataset(type="train")
             # commonvoice_train = CommonVoiceDataset(type="train")
 
-            data = ConcatDataset(datasets=[libri_train_clean_100, musdb_train, nsynth_train])
+            data = ConcatDataset(datasets=[musdb_train])
 
         elif self.type == "val":
             libri_dev_clean = LibriDataset(type="dev-clean")
@@ -58,7 +58,7 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_dev_clean, musdb_val, nsynth_val])
+            data = ConcatDataset(datasets=[musdb_val])
 
             
         elif self.type == "test":
@@ -76,7 +76,7 @@ class AudioDataset(Dataset):
                     generator=torch.Generator().manual_seed(42),
                 )
             
-            data = ConcatDataset(datasets=[libri_test_clean, musdb_test, nsynth_test])
+            data = ConcatDataset(datasets=[musdb_test])
 
         return data
 
