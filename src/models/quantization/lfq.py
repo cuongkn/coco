@@ -140,6 +140,7 @@ class LFQ(nn.Module):
         x = quantized
 
         indices = reduce((x > 0).int() * self.mask.int(), 'b n c d -> b n c', 'sum')
+        indices = rearrange(indices, '... 1 -> ...')
 
         distance = -2 * einsum(original_input, self.codebook, '... i d, j d -> ... i j')
         prob = (-distance * inv_temperature).softmax(dim = -1)
@@ -192,5 +193,6 @@ if __name__ == "__main__":
     # print(quantizer.codebook)
     audio_features = torch.rand(1,3,16)
     quantized, indices, entropy_aux_loss = quantizer(audio_features, inv_temperature=100.) 
-    print(quantized)
-    print(entropy_aux_loss)
+    print(quantized.shape)
+    print(indices.shape)
+    print(entropy_aux_loss.shape)

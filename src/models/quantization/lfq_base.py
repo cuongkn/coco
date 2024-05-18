@@ -366,3 +366,12 @@ class LFQ(Module):
             return ret
 
         return ret, LossBreakdown(per_sample_entropy, codebook_entropy, commit_loss)
+    
+if __name__ == "__main__":
+    quantizer = LFQ(dim = 16, codebook_size=65536, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
+    # print(quantizer.codebook)
+    audio_features = torch.rand(1,3,16)
+    quantized, indices, entropy_aux_loss = quantizer(audio_features, inv_temperature=100.) 
+    print(quantized.shape)
+    print(indices.shape)
+    print(entropy_aux_loss.shape)
