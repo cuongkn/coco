@@ -34,7 +34,7 @@ class ResidualLFQ(nn.Module):
         codebook_dim = int(log2(codebook_size))
         requires_projection = codebook_dim != dim
         self.project_in = nn.Linear(dim, codebook_dim) if requires_projection else nn.Identity()
-        self.project_out = nn.Linear(codebook_dim, dim)
+        self.project_out = nn.Linear(codebook_dim, dim) if requires_projection else nn.Identity()
 
         self.num_quantizers = num_quantizers
 
