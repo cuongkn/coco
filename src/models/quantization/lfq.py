@@ -10,6 +10,7 @@ from math import log2, ceil
 from functools import partial
 from collections import namedtuple
 
+import rootutils
 import torch
 from torch import nn, einsum
 import torch.nn.functional as F
@@ -17,6 +18,10 @@ from torch.nn import Module
 from torch.cuda.amp import autocast
 
 from einops import rearrange, reduce, pack, unpack
+
+rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
+
+from src.models.components.conv.activation import Snake1d
 
 # constants
 
@@ -78,7 +83,7 @@ class LFQ(Module):
         entropy_loss_weight = 0.1,
         commitment_loss_weight = 0.25,
         diversity_gamma = 1.,
-        straight_through_activation = nn.Identity(),
+        straight_through_activation = Snake1d(channels=dim),
         num_codebooks = 1,
         keep_num_codebooks_dim = None,
         codebook_scale = 1.,                        # for residual LFQ, codebook scaled down by 2x at each layer
