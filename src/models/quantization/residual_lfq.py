@@ -135,7 +135,7 @@ class ResidualLFQ(nn.Module):
 
             quantized, indices, loss = layer(residual)
 
-            residual = residual - quantized.detach()
+            residual = residual - quantized
             quantized_out = quantized_out + quantized
 
             all_indices.append(indices)
@@ -205,7 +205,7 @@ class GroupedResidualLFQ(nn.Module):
 if __name__ == "__main__":
     quantizer = GroupedResidualLFQ(dim = 128, groups=8, codebook_size=65536, num_quantizers=4, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
     # print(quantizer.codebook)
-    audio_features = torch.rand(1,3,128)
+    audio_features = torch.rand(4,75,128)
     quantized, indices, entropy_aux_loss = quantizer(audio_features) 
     print(quantized)
     print(entropy_aux_loss)
