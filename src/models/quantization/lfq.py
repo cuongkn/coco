@@ -79,7 +79,13 @@ class LFQ(nn.Module):
             project_in_klass = partial(nn.Linear, bias = projection_has_bias)
 
         self.project_in = project_in_klass(dim, codebook_dims) if self.has_projections else nn.Identity()
-        self.project_out = nn.Linear(codebook_dims, dim, bias = projection_has_bias)
+        self.project_out = nn.Sequential(
+            nn.Linear(codebook_dims, dim, bias = projection_has_bias),
+            nn.LeakyReLU(),
+            nn.Linear(dim, dim, bias = projection_has_bias),
+            nn.LeakyReLU(),
+            nn.Linear(dim, dim, bias = projection_has_bias)
+        )
 
         self.diversity_gamma = diversity_gamma
         self.entropy_loss_weight = entropy_loss_weight
@@ -121,7 +127,7 @@ class LFQ(nn.Module):
 
         return codes
     
-    def forward(self, x: torch.Tensor, inv_temperature=100.):
+    def forward(self, x: torch.Tensor, inv_temperature=50.):
         assert x.shape[-1] == self.dim, f'expected dimension of {self.dim} but received {x.shape[-1]}'
 
         x = self.project_in(x)
