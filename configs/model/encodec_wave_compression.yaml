@@ -8,7 +8,7 @@ net:
     dim: 128
     codebook_size: 65536
     groups: 8
-    num_quantizers: 4
+    num_quantizers: 8
     use_code_agnostic_commit_loss: True
     entropy_loss_weight: 0.1
     commitment_loss_weight: 0.25

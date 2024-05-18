@@ -127,18 +127,18 @@ class LFQ(nn.Module):
 
         return codes
     
-    def forward(self, x: torch.Tensor, inv_temperature=50.):
+    def forward(self, x: torch.Tensor, inv_temperature=100.):
         assert x.shape[-1] == self.dim, f'expected dimension of {self.dim} but received {x.shape[-1]}'
 
         x = self.project_in(x)
+
+        original_input = x
 
         if exists(self.soft_clamp_input_value):
             clamp_value = self.soft_clamp_input_value
             x = (x / clamp_value).tanh() * clamp_value
 
         x = rearrange(x, 'b n (c d) -> b n c d', c = self.num_codebooks)
-
-        original_input = x
 
         codebook_value = torch.ones_like(x) * self.codebook_scale
         quantized = torch.where(x > 0, codebook_value, -codebook_value)
