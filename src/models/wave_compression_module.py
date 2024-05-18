@@ -112,7 +112,7 @@ class WaveCompressionModule(LightningModule):
         adv_msstftd, _ = generator_loss(msstftd_gen_logits)
         adv_loss = adv_mpd + adv_msd + adv_msstftd
 
-        loss_g = recon_loss + feat_loss * 100 + adv_loss + commit_losses
+        loss_g = recon_loss + feat_loss + adv_loss + commit_losses
 
         return loss_d, loss_g, x, split_hat, sr
     

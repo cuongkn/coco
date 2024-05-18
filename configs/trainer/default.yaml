@@ -17,3 +17,4 @@ check_val_every_n_epoch: 5
 # set True to to ensure deterministic results
 # makes training slower but gives more reproducibility than just setting seeds
 deterministic: False
+accumulate_grad_batches: 8
