@@ -134,7 +134,7 @@ class LFQ(Module):
 
         # straight through activation
 
-        self.activation = Snake1d(channels=self.dim)
+        self.activation = nn.LeakyReLU()
 
         # entropy aux loss related weights
 
