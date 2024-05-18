@@ -83,7 +83,6 @@ class LFQ(Module):
         entropy_loss_weight = 0.1,
         commitment_loss_weight = 0.25,
         diversity_gamma = 1.,
-        straight_through_activation = Snake1d(channels=dim),
         num_codebooks = 1,
         keep_num_codebooks_dim = None,
         codebook_scale = 1.,                        # for residual LFQ, codebook scaled down by 2x at each layer
@@ -135,7 +134,7 @@ class LFQ(Module):
 
         # straight through activation
 
-        self.activation = straight_through_activation
+        self.activation = Snake1d(channels=self.dim)
 
         # entropy aux loss related weights
 
