@@ -39,6 +39,9 @@ net:
     entropy_loss_weight: 0.1
     commitment_loss_weight: 0.25
     cosine_sim_project_in: True
+    cosine_sim_project_in: True
+    soft_clamp_input_value: 10
+    quantize_dropout: True
 
 mpd:
   _target_: src.models.discriminators.MultiPeriodDiscriminator
