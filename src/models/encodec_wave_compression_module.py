@@ -12,7 +12,6 @@ rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.models.metrics.rvm import RelativeVolumeMel
 
-
 class EncodecWaveCompressionModule(LightningModule):
     def __init__(
             self, 
