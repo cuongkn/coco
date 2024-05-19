@@ -29,12 +29,21 @@ net:
     true_skip: True
     compress: 2
   quantizer:
-    _target_: src.models.quantization.GroupedResidualLFQ
-    dim: 128
+    # _target_: src.models.quantization.GroupedResidualLFQ
+    # dim: 128
+    # codebook_size: 65536
+    # num_quantizers: 4
+    # groups: 8
+    # quantize_dropout: True
+    # use_code_agnostic_commit_loss: True
+    # entropy_loss_weight: 0.1
+    # commitment_loss_weight: 0.25
+    # cosine_sim_project_in: True
+    # soft_clamp_input_value: 10
+
+    _target_: src.models.quantization.LFQ
+    dim: 16
     codebook_size: 65536
-    num_quantizers: 4
-    groups: 8
-    quantize_dropout: True
     use_code_agnostic_commit_loss: True
     entropy_loss_weight: 0.1
     commitment_loss_weight: 0.25

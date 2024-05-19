@@ -79,7 +79,7 @@ class LFQ(nn.Module):
             project_in_klass = partial(nn.Linear, bias = projection_has_bias)
 
         self.project_in = project_in_klass(dim, codebook_dims) if self.has_projections else nn.Identity()
-        self.project_out = nn.Sequential(
+        self.project_out = nn.Linear(codebook_dims, dim, bias = projection_has_bias) if self.has_projections else nn.Sequential(
             nn.Linear(codebook_dims, dim, bias = projection_has_bias),
             nn.LeakyReLU(),
             nn.Linear(dim, dim, bias = projection_has_bias),
