@@ -6,21 +6,20 @@ net:
   quantizer:
     _target_: src.models.quantization.GroupedResidualLFQ
     dim: 25
-    codebook_size: 512
+    codebook_size: 32
     num_quantizers: 4
-    groups: 1
+    groups: 5
     quantize_dropout: True
-    quantize_dropout_cutoff_index: 1
-    quantize_dropout_multiple_of: 1
+    soft_clamp_input_value: 10
     use_code_agnostic_commit_loss: True
-    entropy_loss_weight: 0.001
-    commitment_loss_weight: 0.001
+    entropy_loss_weight: 0.1
+    commitment_loss_weight: 0.25
     cosine_sim_project_in: True
 
 optimizer:
   _target_: torch.optim.AdamW
   _partial_: True
-  lr: 1e-5
+  lr: 1e-4
   betas: [0.5, 0.9]
 
 scheduler:
