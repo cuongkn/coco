@@ -31,9 +31,9 @@ class MelCompression(nn.Module):
         b, h, w, c = moments.shape
         moments = moments.view(b, h*w, c)
         moments, _, commit_losses = self.quantizer(moments)
-        # moments = moments.view(b, h, w, c)
-        # posterior = DiagonalGaussianDistribution(moments)
-        # z = posterior.mode()
-        # z = self.vae.post_quant_conv(z)
-        # out = self.vae.decoder(z)
-        return moments, commit_losses
+        moments = moments.view(b, h, w, c)
+        posterior = DiagonalGaussianDistribution(moments)
+        z = posterior.mode()
+        z = self.vae.post_quant_conv(z)
+        out = self.vae.decoder(z)
+        return moments, commit_losses.mean()
