@@ -14,6 +14,8 @@ class EncodecWaveCompression(nn.Module):
         for param in self.encodec.parameters():
             param.requires_grad = False
         self.quantizer = quantizer
+        for param in self.quantizer.parameters():
+            param.requires_grad = True
 
     def forward(self, x: torch.Tensor):
         x = self.encodec.encoder(x)
