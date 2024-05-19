@@ -6,7 +6,7 @@ net:
   quantizer:
     _target_: src.models.quantization.GroupedResidualLFQ
     dim: 128
-    codebook_size: 1.048.576
+    codebook_size: 1048576
     groups: 2
     num_quantizers: 4
     use_code_agnostic_commit_loss: True
