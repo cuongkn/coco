@@ -35,7 +35,7 @@ class CosineSimLinear(nn.Module):
     def forward(self, x):
         x = F.normalize(x, dim = -1)
         w = F.normalize(self.weight, dim = 0)
-        return (x @ w) * self.scales
+        return (x @ w) * self.scale
 
 class LFQ(nn.Module):
     def __init__(
