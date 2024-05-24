@@ -52,7 +52,6 @@ class LFQ(nn.Module):
             projection_has_bias = True,
             soft_clamp_input_value = None,
             cosine_sim_project_in = False,
-            cosine_sim_project_in_scale = None,
         ) -> None:
         super().__init__()
 
@@ -73,8 +72,7 @@ class LFQ(nn.Module):
         self.has_projections = dim != codebook_dims
 
         if cosine_sim_project_in:
-            cosine_sim_project_in = default(cosine_sim_project_in_scale, codebook_scale)
-            project_in_klass = partial(CosineSimLinear, scale = cosine_sim_project_in)
+            project_in_klass = partial(CosineSimLinear, scale = codebook_scale)
         else:
             project_in_klass = partial(nn.Linear, bias = projection_has_bias)
 
@@ -194,7 +192,7 @@ class LFQ(nn.Module):
         feat_out = self.project_out(x)
 
         aux_loss = entropy_aux_loss * self.entropy_loss_weight + commit_loss * self.commitment_loss_weight 
-                
+
         if self.has_projections:
             aux_loss = aux_loss + 0.1 * F.mse_loss(feat_in, feat_out, reduction="none").mean()
 

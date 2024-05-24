@@ -10,8 +10,7 @@ import torch.nn.functional as F
 
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
-
-from src.models.quantization.lfq import LFQ, exists
+from src.models.quantization.lfq import LFQ, CosineSimLinear, exists
 
 
 def round_up_multiple(num, mult):
@@ -27,15 +26,24 @@ class ResidualLFQ(nn.Module):
             quantize_dropout_cutoff_index = 0,
             quantize_dropout_multiple_of = 1,
             soft_clamp_input_value = None,
+            cosine_sim_project_in = False,
+            codebook_scale = 1.,
+            projection_has_bias = True,
             **kwargs
         ) -> None:
         super().__init__()
 
         codebook_dim = int(log2(codebook_size))
         requires_projection = codebook_dim != dim
-        self.project_in = nn.Linear(dim, codebook_dim) if requires_projection else nn.Identity()
-        self.project_out = nn.Linear(codebook_dim, dim) if requires_projection else nn.Identity()
 
+        if cosine_sim_project_in:
+            project_in_klass = partial(CosineSimLinear, scale = codebook_scale)
+        else:
+            project_in_klass = partial(nn.Linear, bias = projection_has_bias)
+
+        self.project_in = project_in_klass(dim, codebook_dim) if requires_projection else nn.Identity()
+        self.project_out = nn.Linear(codebook_dim, dim) if requires_projection else nn.Identity()
+        self.requires_projection = requires_projection
         self.num_quantizers = num_quantizers
 
         self.layers = nn.ModuleList([])
@@ -109,7 +117,7 @@ class ResidualLFQ(nn.Module):
     
     def forward(self, x:torch.Tensor):
         num_quant, quant_dropout_multiple_of, device = self.num_quantizers, self.quantize_dropout_multiple_of, x.device
-
+        feat_in = x
         x = self.project_in(x)
         quantized_out = 0.
         residual = x
@@ -141,11 +149,16 @@ class ResidualLFQ(nn.Module):
             all_indices.append(indices)
             all_losses.append(loss)
         
-        quantized_out = self.project_out(quantized_out)
+        feat_out = self.project_out(quantized_out)
 
         all_losses, all_indices = map(partial(torch.stack, dim = -1), (all_losses, all_indices))
 
-        return quantized_out, all_indices, all_losses
+        if self.requires_projection:
+            loss = torch.sum(all_losses) + 0.1*F.mse_loss(feat_in, feat_out, reduction="none").mean()
+        else:
+            loss = torch.sum(all_losses)
+
+        return quantized_out, all_indices, loss
     
 
 class GroupedResidualLFQ(nn.Module):
@@ -195,6 +208,8 @@ class GroupedResidualLFQ(nn.Module):
 
         quantized, all_indices, commit_losses = out
 
+        print(commit_losses.shape)
+
         quantized = torch.cat(quantized, dim = -1)
         all_indices = torch.stack(all_indices)
         commit_losses = torch.stack(commit_losses)
@@ -203,11 +218,11 @@ class GroupedResidualLFQ(nn.Module):
 
 
 if __name__ == "__main__":
-    quantizer = GroupedResidualLFQ(dim = 128, groups=8, codebook_size=65536, num_quantizers=4, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
+    quantizer = ResidualLFQ(dim = 128, codebook_size=65536, num_quantizers=4, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
     # print(quantizer.codebook)
     audio_features = torch.rand(4,75,128)
     quantized, indices, entropy_aux_loss = quantizer(audio_features) 
-    print(quantized)
+    # print(quantized)
     print(entropy_aux_loss)
 
 
