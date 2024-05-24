@@ -42,7 +42,7 @@ class ResidualLFQ(nn.Module):
             project_in_klass = partial(nn.Linear, bias = projection_has_bias)
 
         self.project_in = project_in_klass(dim, codebook_dim) if requires_projection else nn.Identity()
-        self.project_out = nn.Linear(codebook_dim, dim) if requires_projection else nn.Identity()
+        self.project_out = nn.Linear(codebook_dim, dim, bias = projection_has_bias) if requires_projection else nn.Identity()
         self.requires_projection = requires_projection
         self.num_quantizers = num_quantizers
 
