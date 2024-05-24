@@ -46,8 +46,6 @@ class ResidualLFQ(nn.Module):
             nn.Linear(codebook_dim, dim, bias = projection_has_bias),
             nn.LeakyReLU(),
             nn.Linear(dim, dim, bias = projection_has_bias),
-            nn.LeakyReLU(),
-            nn.Linear(dim, dim, bias = projection_has_bias)
         )       
         self.requires_projection = requires_projection
         self.num_quantizers = num_quantizers
@@ -162,7 +160,7 @@ class ResidualLFQ(nn.Module):
         all_losses, all_indices = map(partial(torch.stack, dim = -1), (all_losses, all_indices))
 
         if self.requires_projection:
-            loss = torch.mean(all_losses) + 0.1*F.mse_loss(feat_in, feat_out, reduction="none").mean()
+            loss = torch.mean(all_losses) + 0.1*(F.mse_loss(feat_in, feat_out, reduction="none").mean())
         else:
             loss = torch.mean(all_losses)
 
