@@ -218,7 +218,7 @@ class GroupedResidualLFQ(nn.Module):
         all_indices = torch.stack(all_indices)
         commit_losses = torch.stack(commit_losses)
 
-        return quantized, all_indices, commit_losses
+        return quantized, all_indices, torch.sum(commit_losses)
 
 
 if __name__ == "__main__":
