@@ -117,7 +117,9 @@ class ResidualLFQ(nn.Module):
     
     def forward(self, x:torch.Tensor):
         num_quant, quant_dropout_multiple_of, device = self.num_quantizers, self.quantize_dropout_multiple_of, x.device
+        
         feat_in = x
+       
         x = self.project_in(x)
         quantized_out = 0.
         residual = x
@@ -158,7 +160,7 @@ class ResidualLFQ(nn.Module):
         else:
             loss = torch.sum(all_losses)
 
-        return quantized_out, all_indices, loss
+        return feat_out, all_indices, loss
     
 
 class GroupedResidualLFQ(nn.Module):
@@ -222,7 +224,7 @@ if __name__ == "__main__":
     # print(quantizer.codebook)
     audio_features = torch.rand(4,75,128)
     quantized, indices, entropy_aux_loss = quantizer(audio_features) 
-    # print(quantized)
+    print(quantized.shape)
     print(entropy_aux_loss)
 
 
