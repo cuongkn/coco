@@ -27,7 +27,7 @@ net:
     _target_: src.models.quantization.GroupedResidualLFQ
     dim: 128
     codebook_size: 65536
-    groups: 2
+    groups: 4
     num_quantizers: 4
     use_code_agnostic_commit_loss: True
     entropy_loss_weight: 0.1
