@@ -37,44 +37,44 @@ class AudioDataset(Dataset):
     def prepare_data(self):
         if self.type == "train":
             libri_train_clean_100 = LibriDataset(type="train-clean-100")
-            musdb_train = MUSDBDataset(type="train")
-            nsynth_train = NsynthDataset(type="train")
+            # musdb_train = MUSDBDataset(type="train")
+            # nsynth_train = NsynthDataset(type="train")
             # commonvoice_train = CommonVoiceDataset(type="train")
 
             data = ConcatDataset(datasets=[libri_train_clean_100])
 
         elif self.type == "val":
             libri_dev_clean = LibriDataset(type="dev-clean")
-            nsynth_val = NsynthDataset(type="valid")
-            # commonvoice_val = CommonVoiceDataset(type="valid")
-            musdb_val_test = MUSDBDataset(type="test")
-            musdb_split_val_test = [0.8, 0.2]
-            val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
-            test_len = len(musdb_val_test) - val_len
+            # nsynth_val = NsynthDataset(type="valid")
+            # # commonvoice_val = CommonVoiceDataset(type="valid")
+            # musdb_val_test = MUSDBDataset(type="test")
+            # musdb_split_val_test = [0.8, 0.2]
+            # val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
+            # test_len = len(musdb_val_test) - val_len
 
-            musdb_val, _ = random_split(
-                    dataset=musdb_val_test,
-                    lengths=[val_len, test_len],
-                    generator=torch.Generator().manual_seed(42),
-                )
+            # musdb_val, _ = random_split(
+            #         dataset=musdb_val_test,
+            #         lengths=[val_len, test_len],
+            #         generator=torch.Generator().manual_seed(42),
+            #     )
             
             data = ConcatDataset(datasets=[libri_dev_clean])
 
             
         elif self.type == "test":
             libri_test_clean = LibriDataset(type="test-clean")
-            nsynth_test = NsynthDataset(type="test")
-            # commonvoice_test = CommonVoiceDataset(type="test")
-            musdb_val_test = MUSDBDataset(type="test")
-            musdb_split_val_test = [0.8, 0.2]
-            val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
-            test_len = len(musdb_val_test) - val_len
+            # nsynth_test = NsynthDataset(type="test")
+            # # commonvoice_test = CommonVoiceDataset(type="test")
+            # musdb_val_test = MUSDBDataset(type="test")
+            # musdb_split_val_test = [0.8, 0.2]
+            # val_len = int(len(musdb_val_test) * musdb_split_val_test[0])
+            # test_len = len(musdb_val_test) - val_len
 
-            _, musdb_test = random_split(
-                    dataset=musdb_val_test,
-                    lengths=[val_len, test_len],
-                    generator=torch.Generator().manual_seed(42),
-                )
+            # _, musdb_test = random_split(
+            #         dataset=musdb_val_test,
+            #         lengths=[val_len, test_len],
+            #         generator=torch.Generator().manual_seed(42),
+            #     )
             
             data = ConcatDataset(datasets=[libri_test_clean])
 
