@@ -194,9 +194,9 @@ class LFQ(nn.Module):
         feat_out = self.project_out(x)
 
         aux_loss = entropy_aux_loss * self.entropy_loss_weight + commit_loss * self.commitment_loss_weight 
-        
+                
         if self.has_projections:
-            aux_loss = aux_loss + 0.1 * F.mse_loss(feat_in, feat_out.detach(), reduction="none").mean()
+            aux_loss = aux_loss + 0.1 * F.mse_loss(feat_in, feat_out, reduction="none").mean()
 
         return feat_out, indices, aux_loss
     
