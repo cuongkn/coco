@@ -80,7 +80,7 @@ class LFQ(nn.Module):
 
         self.project_in = project_in_klass(dim, codebook_dims) if self.has_projections else nn.Identity()
         
-        self.project_out = nn.Linear(codebook_dims, dim, bias = projection_has_bias) if self.has_projections else nn.Sequential(
+        self.project_out = nn.Sequential(
             nn.Linear(codebook_dims, dim, bias = projection_has_bias),
             nn.LeakyReLU(),
             nn.Linear(dim, dim, bias = projection_has_bias),
@@ -129,7 +129,7 @@ class LFQ(nn.Module):
         return codes
     
     def forward(self, x: torch.Tensor, inv_temperature=100.):
-        assert x.shape[-1] == self.dim, f'expected dimension of {self.dim} but received {x.shape[-1]}'
+        feat_in = x
 
         x = self.project_in(x)
 
@@ -190,17 +190,21 @@ class LFQ(nn.Module):
         commit_loss = commit_loss.mean()
 
         x = rearrange(x, 'b n c d -> b n (c d)')
-        x = self.project_out(x)
 
-        aux_loss = entropy_aux_loss * self.entropy_loss_weight + commit_loss * self.commitment_loss_weight
+        feat_out = self.project_out(x)
 
-        return x, indices, aux_loss
+        aux_loss = entropy_aux_loss * self.entropy_loss_weight + commit_loss * self.commitment_loss_weight 
+        
+        if self.has_projections:
+            aux_loss = aux_loss + 0.1 * F.mse_loss(feat_in, feat_out.detach(), reduction="none").mean()
+
+        return feat_out, indices, aux_loss
     
 if __name__ == "__main__":
-    quantizer = LFQ(dim = 16, codebook_size=65536, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
+    quantizer = LFQ(dim = 20, codebook_size=65536, use_code_agnostic_commit_loss=True, cosine_sim_project_in=True)
     # print(quantizer.codebook)
-    audio_features = torch.rand(1,3,16)
-    quantized, indices, entropy_aux_loss = quantizer(audio_features, inv_temperature=100.) 
+    audio_features = torch.rand(4,3,20)
+    quantized, indices, entropy_aux_loss = quantizer(audio_features) 
     print(quantized.shape)
     print(indices.shape)
-    print(entropy_aux_loss.shape)
+    print(entropy_aux_loss)
