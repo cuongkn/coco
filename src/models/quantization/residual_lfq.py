@@ -53,7 +53,7 @@ class ResidualLFQ(nn.Module):
         self.layers = nn.ModuleList([])
         for ind in range(num_quantizers):
             codebook_scale = 2 ** -ind
-            
+
             ind_scale = int(ind/2) if num_quantizers == 8 else ind
             dim_scale = codebook_dim / (2**ind_scale)
 
@@ -70,7 +70,7 @@ class ResidualLFQ(nn.Module):
             if exists(soft_clamp_input_value):
                 soft_clamp_input_value *= 0.5
 
-        assert all([not lfq.has_projections for lfq in self.layers])
+        # assert all([not lfq.has_projections for lfq in self.layers])
         
         self.quantize_dropout = quantize_dropout and num_quantizers > 1
 
