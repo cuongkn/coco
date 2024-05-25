@@ -53,12 +53,15 @@ class ResidualLFQ(nn.Module):
         self.layers = nn.ModuleList([])
         for ind in range(num_quantizers):
             codebook_scale = 2 ** -ind
+            
+            ind_scale = int(ind/2) if num_quantizers == 8 else ind
+            dim_scale = codebook_dim / (2**ind_scale)
 
             lfq = LFQ(
                 dim = codebook_dim,
                 codebook_scale = codebook_scale,
                 soft_clamp_input_value = soft_clamp_input_value,
-                codebook_size=codebook_size,
+                codebook_size=2**dim_scale,
                 **kwargs
             )
 

@@ -1,4 +1,5 @@
 defaults:
+  - model: encodec_wave_compression
   - data: default
   - paths: default
   - hydra: default
@@ -6,3 +7,4 @@ defaults:
 
 task_name: "inference"
 device: mps
+ckpt_path: 'ckpt/grlfq-16-4-4.ckpt'
